@@ -779,7 +779,10 @@ function initThreeStage() {
     group.position.set(getCharOffsetX(idx), getCharOffsetY(), -idx * STEP_Z);
 
     const posterTex = loader.load(slide.poster);
-    posterTex.colorSpace = THREE.SRGBColorSpace;
+    // Video textures are uploaded from <video> without an sRGB decode, so the shader's
+    // output conversion lightens them. Show the white stills the same way, otherwise the
+    // still looks darker than the clip and the swap flashes.
+    posterTex.colorSpace = IS_WHITE ? THREE.LinearSRGBColorSpace : THREE.SRGBColorSpace;
     const depthTex = loader.load(slide.depth);
     const maskTex = loader.load(BASE + 'assets/alpha/' + slide.id + '.png');
     maskTex.minFilter = THREE.LinearFilter;
