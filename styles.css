@@ -689,3 +689,17 @@ html[data-theme="white"] .slide-cta[data-slide="school"]::before {
     background: color-mix(in srgb, var(--accent-ink, var(--accent)) 75%, transparent);
   }
 }
+
+/* ===================== DeFi School CTA: enlarged (Dec 27) ===================== */
+.slide-cta[data-slide="school"] {
+  font-size: 19px;
+  padding: 19px 38px;
+  gap: 12px;
+}
+.slide-cta[data-slide="school"] .slide-cta-arrow { font-size: 1.15em; }
+@media (max-width: 860px) {
+  .slide-cta[data-slide="school"] {
+    font-size: 16.5px;
+    padding: 16px 28px;
+  }
+}
