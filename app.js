@@ -236,12 +236,14 @@ SLIDES.forEach((slide) => {
 // trigger 404 requests; sections without a clip use their living still (or, for
 // Upskilling, its built-in idle loop).
 let CLIP_MANIFEST = [];
+let CLIP_PACKED = [];
 async function loadClipManifest() {
   try {
     const res = await fetch(BASE + 'media/clips/manifest.json', { cache: 'no-cache' });
     if (!res.ok) return;
     const data = await res.json();
     CLIP_MANIFEST = Array.isArray(data) ? data : (Array.isArray(data.clips) ? data.clips : []);
+    CLIP_PACKED = (!Array.isArray(data) && Array.isArray(data.packedAlpha)) ? data.packedAlpha : [];
   } catch {
     CLIP_MANIFEST = [];
   }
@@ -679,6 +681,7 @@ function initThreeStage() {
     uniform sampler2D uDepth;
     uniform sampler2D uMask;
     uniform float uUseMask;
+    uniform float uPackedAlpha;
     uniform vec2 uTexel;
     uniform vec2 uMouse;
     uniform float uTime;
@@ -689,7 +692,21 @@ function initThreeStage() {
     uniform float uWhite;
     varying vec2 vUv;
 
+    float linearToSrgb(float c) {
+      return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(max(c, 0.0), 1.0 / 2.4) - 0.055;
+    }
+
+    // Packed clips store colour on the left half and a per-frame matte on the right half.
+    vec2 colorUv(vec2 uv) {
+      if (uPackedAlpha > 0.5) return vec2(uv.x * 0.5, uv.y);
+      return uv;
+    }
+
     float alphaAt(vec2 uv) {
+      if (uPackedAlpha > 0.5) {
+        float a = texture2D(uMap, vec2(0.5 + uv.x * 0.5, uv.y)).r;
+        return linearToSrgb(a);
+      }
       if (uUseMask > 0.5) return texture2D(uMask, uv).r;
       return texture2D(uMap, uv).a;
     }
@@ -699,7 +716,7 @@ function initThreeStage() {
       vec2 offset = uMouse * uParallax * 0.25;
       vec2 uv = clamp(vUv + offset, vec2(0.002), vec2(0.998));
 
-      vec4 tex = texture2D(uMap, uv);
+      vec4 tex = texture2D(uMap, colorUv(uv));
       // Cut-out alpha from the still's own alpha channel, or from the matching
       // still's alpha matte when a video clip is playing on this plane.
       float a = alphaAt(uv);
@@ -802,7 +819,10 @@ function initThreeStage() {
         videoEntry.ready = true;
         mat.uniforms.uMap.value = vTex;
         // Video frames carry no alpha: reuse this section's still alpha matte as the mask.
-        mat.uniforms.uUseMask.value = 1;
+        // Packed clips carry a per-frame matte on the right half, so the cut-out follows motion.
+        const packed = CLIP_PACKED.some((name) => videoSrc.endsWith('/' + name) || videoSrc.endsWith(name));
+        mat.uniforms.uPackedAlpha.value = packed ? 1 : 0;
+        mat.uniforms.uUseMask.value = packed ? 0 : 1;
         video.play().catch(() => {});
       }, { once: true });
       video.play().catch(() => {});
@@ -828,6 +848,7 @@ function initThreeStage() {
         uDepth: { value: depthTex },
         uMask: { value: maskTex },
         uUseMask: { value: 0 },
+        uPackedAlpha: { value: 0 },
         uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 720) },
         uMouse: { value: new THREE.Vector2(0, 0) },
         uTime: { value: 0 },
