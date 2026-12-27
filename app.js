@@ -5,12 +5,14 @@ const ScrollTrigger = window.ScrollTrigger;
 gsap.registerPlugin(ScrollTrigger);
 
 // ============================================================================
-// 1. CANONICAL 8-SLIDE DATA (Order locked by user)
+// 1. CANONICAL 4-SLIDE DATA (Order locked by user)
+// Removed for later: Compliance, Venture Launchpad, Marketing, Shanga Labs.
+// Their stills, depth maps and mattes are archived in archive/future-slides/.
 // ============================================================================
 const SLIDES = [
   {
     id: 'school',
-    num: '01 / 08',
+    num: '01 / 04',
     shortName: 'DeFi School',
     eyebrow: 'ON-CHAIN LEARNING · COHORT 01 (DEFI SCHOOL — 2026)',
     lines: ['DEFI', 'SCHOOL'],
@@ -28,7 +30,7 @@ const SLIDES = [
   },
   {
     id: 'upskilling',
-    num: '02 / 08',
+    num: '02 / 04',
     shortName: 'Upskilling',
     eyebrow: 'CAPABILITY BUILDING',
     lines: ['Institutional', 'Upskilling'],
@@ -48,26 +50,8 @@ const SLIDES = [
     hasRing: true,
   },
   {
-    id: 'compliance',
-    num: '03 / 08',
-    shortName: 'Compliance',
-    eyebrow: 'REGULATORY READINESS',
-    lines: ['Compliance', 'Automation'],
-    accentWord: 'Automation',
-    copy: 'Get your company ready to operate in African markets.',
-    cta: 'Explore compliance',
-    accent: '#9EFABD',
-    accentBright: '#DCFFEA',
-    accentDeep: '#3E9B63',
-    isVideo: false,
-    poster: './assets/compliance.webp',
-    depth: './assets/compliance-depth.webp',
-    aspect: 794 / 720,
-    tempoStyle: 'compliance',
-  },
-  {
     id: 'engineering',
-    num: '04 / 08',
+    num: '03 / 04',
     shortName: 'Engineering Services',
     eyebrow: 'PRODUCT ENGINEERING',
     lines: ['Engineering', 'Services'],
@@ -84,63 +68,8 @@ const SLIDES = [
     tempoStyle: 'code',
   },
   {
-    id: 'venture',
-    num: '05 / 08',
-    shortName: 'Venture Launchpad',
-    eyebrow: 'VENTURES',
-    lines: ['Venture', 'Launchpad'],
-    accentWord: 'Launchpad',
-    copy: 'From first prototype to launch: we back builders and ship ventures.',
-    cta: 'Launch with us',
-    accent: '#5AB4E5',
-    accentBright: '#D0EEFF',
-    accentDeep: '#266B94',
-    isVideo: false,
-    poster: './assets/venture.webp',
-    depth: './assets/venture-depth.webp',
-    aspect: 768 / 720,
-    tempoStyle: 'venture',
-    hasExhaust: true,
-  },
-  {
-    id: 'marketing',
-    num: '06 / 08',
-    shortName: 'Marketing',
-    eyebrow: 'GO-TO-MARKET',
-    lines: ['Marketing &', 'Growth'],
-    accentWord: 'Growth',
-    copy: 'Launch your product, find your market, and drive adoption.',
-    cta: 'Explore marketing',
-    accent: '#FAD89E',
-    accentBright: '#FFF3DC',
-    accentDeep: '#9E7D44',
-    isVideo: false,
-    poster: './assets/marketing.webp',
-    depth: './assets/marketing-depth.webp',
-    aspect: 692 / 720,
-    tempoStyle: 'default',
-  },
-  {
-    id: 'shanga',
-    num: '07 / 08',
-    shortName: 'Shanga Labs',
-    eyebrow: 'ROBOTICS',
-    lines: ['Shanga Labs', 'Robotics'],
-    accentWord: 'Robotics',
-    copy: 'Hardware and IoT lab where builders prototype robots, sensors and connected devices.',
-    cta: 'Start building',
-    accent: '#8B5CF6',
-    accentBright: '#D9C8FF',
-    accentDeep: '#4C28A8',
-    isVideo: false,
-    poster: './assets/shanga.webp',
-    depth: './assets/shanga-depth.webp',
-    aspect: 947 / 720,
-    tempoStyle: 'default',
-  },
-  {
     id: 'community',
-    num: '08 / 08',
+    num: '04 / 04',
     shortName: 'Community',
     eyebrow: 'BUILDER NETWORK',
     lines: ['Community'],
@@ -571,7 +500,7 @@ function hasWebGL() {
 }
 
 const scrollState = {
-  progress: 0,       // continuous [0 .. 7]
+  progress: 0,       // continuous [0 .. SLIDES.length - 1]
   activeIndex: 0,
 };
 
