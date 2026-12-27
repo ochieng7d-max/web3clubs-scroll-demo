@@ -123,3 +123,7 @@ Original Community motion, to adapt to her: she leans slightly in with a laugh a
 - Copy: 5,000+ developers, founders, researchers and builders.
 - CTA: Join the community
 - Accent: pink `#FA9EEB`
+
+## Engineering update — pane, gaze and reading beat
+
+White Engineering (Kofi) clip rebuilt from the strap-tug take. The glass pane in his right hand is now clearly visible: a defined glowing edge and frame in the Engineering accent `#AD9EFA`, a translucent surface, faint UI lines, and a rim light where the pane meets his hand. His fingers and the sleeve stay in front of the pane. His gaze is lowered onto the pane while he reads it. Two brief natural blinks, a slight eyebrow lift, and a tiny approving nod are added on top of the existing strap tug; the right hand never lets go of the pane. Per-frame packed alpha includes the pane. Frame 0 still matches the last frame of the clip. Mobile variant is about 1.9 MB.
