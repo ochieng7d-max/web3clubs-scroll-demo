@@ -239,7 +239,7 @@ let CLIP_MANIFEST = [];
 let CLIP_PACKED = [];
 async function loadClipManifest() {
   try {
-    const res = await fetch(BASE + 'media/clips/manifest.json', { cache: 'no-cache' });
+    const res = await fetch(BASE + 'media/clips/manifest.json?v=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return;
     const data = await res.json();
     CLIP_MANIFEST = Array.isArray(data) ? data : (Array.isArray(data.clips) ? data.clips : []);
@@ -802,7 +802,7 @@ function initThreeStage() {
       const video = document.createElement('video');
       video.src = videoSrc;
       video.muted = true;
-      video.loop = true;
+      video.loop = false;
       video.playsInline = true;
       video.setAttribute('playsinline', '');
       video.setAttribute('muted', '');
@@ -815,17 +815,69 @@ function initThreeStage() {
       vTex.minFilter = THREE.LinearFilter;
       vTex.magFilter = THREE.LinearFilter;
 
-      video.addEventListener('canplay', () => {
-        videoEntry.ready = true;
-        mat.uniforms.uMap.value = vTex;
+      videoEntry.poster = posterTex;
+      videoEntry.packed = false;
+      const swapWhenDecoded = () => {
+        if (videoEntry.ready || videoEntry.failed) return;
+        // Keep the still until the first video frame is actually decoded.
+        if (video.readyState < 2 || video.videoWidth === 0) return;
         // Video frames carry no alpha: reuse this section's still alpha matte as the mask.
         // Packed clips carry a per-frame matte on the right half, so the cut-out follows motion.
-        const packed = CLIP_PACKED.some((name) => videoSrc.endsWith('/' + name) || videoSrc.endsWith(name));
+        const named = CLIP_PACKED.some((name) => videoSrc.endsWith('/' + name) || videoSrc.endsWith(name));
+        // A packed frame is about twice as wide as the still. If the manifest flag is missing
+        // (stale manifest) still treat a double-wide frame as packed, and never show it raw.
+        const aspect = video.videoWidth / Math.max(1, video.videoHeight);
+        const doubled = aspect > slide.aspect * 1.6 && aspect < slide.aspect * 2.4;
+        const packed = named || doubled;
+        if (named && !doubled && video.videoWidth > 0) {
+          // Flag says packed but the frame is not double-wide: keep the still.
+          videoEntry.ready = false;
+          videoEntry.failed = true;
+          return;
+        }
+        videoEntry.packed = packed;
         mat.uniforms.uPackedAlpha.value = packed ? 1 : 0;
         mat.uniforms.uUseMask.value = packed ? 0 : 1;
-        video.play().catch(() => {});
-      }, { once: true });
-      video.play().catch(() => {});
+        mat.uniforms.uMap.value = vTex;
+        videoEntry.ready = true;
+        video.pause();
+        try { if (video.currentTime !== 0) video.currentTime = 0; } catch (e) {}
+        videoEntry.smooth = null;
+      };
+      // Do not swap on loadeddata alone: under a slow network that event can fire
+      // before a frame is actually decoded, which would replace the still with a blank frame.
+      const presentAndSwap = () => {
+        if (videoEntry.ready || videoEntry.failed) return;
+        video.pause();
+        swapWhenDecoded();
+      };
+      if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+        const onFrame = () => {
+          presentAndSwap();
+          if (!videoEntry.ready && !videoEntry.failed) video.requestVideoFrameCallback(onFrame);
+        };
+        video.requestVideoFrameCallback(onFrame);
+      } else {
+        video.addEventListener('loadeddata', () => {
+          video.play().then(() => requestAnimationFrame(() => presentAndSwap())).catch(() => {});
+        }, { once: true });
+      }
+      // The clip is driven by seeks and stays paused, so it may never play and
+      // requestVideoFrameCallback may never fire. Once the first frame is decoded
+      // (readyState >= HAVE_CURRENT_DATA and a non-zero videoWidth) the swap is safe.
+      const decodedSwap = () => {
+        if (videoEntry.ready || videoEntry.failed) return;
+        if (video.readyState >= 2 && video.videoWidth > 0) presentAndSwap();
+      };
+      video.addEventListener('loadeddata', decodedSwap);
+      video.addEventListener('canplay', decodedSwap);
+      video.addEventListener('seeked', decodedSwap);
+      const pollDecoded = setInterval(() => {
+        decodedSwap();
+        if (videoEntry.ready || videoEntry.failed) clearInterval(pollDecoded);
+      }, 200);
+      video.addEventListener('ended', () => { videoEntry.atEnd = true; });
+      video.pause();
     }
 
     const planeH = getCharHeight();
@@ -1317,6 +1369,40 @@ function initThreeStage() {
     });
   });
 
+
+  // Manual segment clock. The video stays paused for its whole life; every segment is
+  // driven by setting currentTime from the render loop at 1x speed (dt-based), so the
+  // element never reaches the 'ended' state and reverse segments are just backward seeks.
+  //   hold zone (|delta| < 0.5): move toward the midpoint, then hold there.
+  //   delta >= 0.5 (past 50% toward the next slide): move forward to duration - 0.05.
+  //   delta <= -0.5 (past 50% back toward the previous slide): move backward to 0.
+  function updateClipHalves(vid, delta, dt) {
+    const v = vid.video;
+    const dur = v.duration;
+    if (!dur || !isFinite(dur)) return;
+    if (!v.paused) v.pause();
+    const mid = dur * 0.5;
+    const endT = Math.max(mid, dur - 0.05);
+    if (vid.clock == null) vid.clock = Math.min(endT, Math.max(0, v.currentTime || 0));
+
+    let target;
+    if (delta >= 0.5) target = endT;
+    else if (delta <= -0.5) target = 0;
+    else target = mid;
+
+    const step = Math.max(0, dt);
+    if (vid.clock < target) vid.clock = Math.min(target, vid.clock + step);
+    else if (vid.clock > target) vid.clock = Math.max(target, vid.clock - step);
+    vid.clock = Math.min(endT, Math.max(0, vid.clock));
+
+    // Never overlap seeks: if one is still pending, skip this frame; the clock keeps
+    // advancing and the next free frame seeks straight to the latest clock value.
+    if (v.seeking) return;
+    if (Math.abs(v.currentTime - vid.clock) > 0.004) {
+      try { v.currentTime = vid.clock; } catch (e) {}
+    }
+  }
+
   // Pause rendering & video when tab hidden
   let isHidden = document.hidden;
   document.addEventListener('visibilitychange', () => {
@@ -1324,7 +1410,7 @@ function initThreeStage() {
     sectionVideos.forEach((v) => {
       if (!v.video) return;
       if (isHidden) v.video.pause();
-      else if (Math.abs(scrollState.progress - v.idx) < 1.15) v.video.play().catch(() => {});
+      else v.video.pause();
     });
   });
 
@@ -1403,11 +1489,28 @@ function initThreeStage() {
       const absD = Math.abs(delta);
       const visible = absD < 1.35;
       st.group.visible = visible;
-      if (!visible) return;
+      if (!visible) {
+        // Keep the segment clock running while off screen so a clip that left mid-segment
+        // finishes its OUT (or reverse) and is at the right pose when it comes back.
+        const hv = sectionVideos[idx];
+        if (hv && hv.video && hv.ready && !prefersReducedMotion) updateClipHalves(hv, delta, dt);
+        return;
+      }
 
-      // Smooth fade curve
+      // Smooth fade curve for glows. The character itself stays fully opaque while it is
+      // in front of the camera, so a neighbouring slide cannot show through the figure
+      // during a scroll transition. It only fades once it has passed behind the camera.
       const opacity = THREE.MathUtils.clamp(1.0 - Math.pow(absD / 0.92, 1.75), 0, 1);
-      st.mat.uniforms.uOpacity.value = opacity;
+      // Approaching slides (delta < 0) still fade in with distance, so a far slide
+      // does not sit fully opaque behind the current figure. The leaving slide stays
+      // solid until it passes behind the camera.
+      const charOpacity = delta < 0
+        ? opacity
+        : (delta > 0.5 ? THREE.MathUtils.clamp(1.0 - (delta - 0.5) / 0.12, 0, 1) : 1);
+      st.mat.uniforms.uOpacity.value = charOpacity;
+      // Draw the nearer character after the farther one so the front figure covers the back.
+      const camDist = 8.4 + (idx - p) * STEP_Z;
+      st.charMesh.renderOrder = -camDist;
       st.mat.uniforms.uTime.value = elapsed;
       st.mat.uniforms.uMouse.value.copy(smoothMouse);
 
@@ -1416,19 +1519,26 @@ function initThreeStage() {
       st.charMesh.rotation.y = 0;
       st.charMesh.rotation.x = 0;
 
-      const scale = 0.88 + 0.12 * opacity;
-      st.charMesh.scale.setScalar(scale);
+      st.charMesh.scale.setScalar(1);
 
       st.glowMat.opacity = opacity * (IS_WHITE ? 0.16 : 0.28 + 0.07 * Math.sin(elapsed * 1.8 + idx));
       st.shadowMat.opacity = opacity * (IS_WHITE ? 0.16 : 0.45);
 
-      // Pause/resume Upskilling video based on visibility
+      // Half-and-half playback, triggered by scroll but played at normal speed (not scrubbed).
+      // Clip is split at its midpoint (peak pose).
+      //   hold zone (|delta| < 0.5): move toward the midpoint at 1x, then hold there.
+      //   past 50% toward the next slide (delta >= 0.5): play the second half forward to the end.
+      //   past 50% back toward the previous slide (delta <= -0.5): play the first half backward to the start.
       const vid = sectionVideos[idx];
       if (vid && vid.video && vid.ready) {
-        if (absD < 1.1 && vid.video.paused) {
-          vid.video.play().catch(() => {});
-        } else if (absD >= 1.1 && !vid.video.paused) {
-          vid.video.pause();
+        if (prefersReducedMotion) {
+          if (vid.poster && st.mat.uniforms.uMap.value !== vid.poster) {
+            st.mat.uniforms.uMap.value = vid.poster;
+            st.mat.uniforms.uPackedAlpha.value = 0;
+            st.mat.uniforms.uUseMask.value = 0;
+          }
+        } else {
+          updateClipHalves(vid, delta, dt);
         }
       }
     });
