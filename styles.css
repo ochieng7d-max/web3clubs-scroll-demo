@@ -703,3 +703,18 @@ html[data-theme="white"] .slide-cta[data-slide="school"]::before {
     padding: 16px 28px;
   }
 }
+
+/* ===================== Web3Clubs wordmark beside the spinning logo (Dec 27) ===================== */
+.logo-link { gap: clamp(10px, 1vw, 14px); }
+.logo-wordmark {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: clamp(20px, 1.9vw, 28px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .logo-wordmark { font-size: 19px; }
+}
