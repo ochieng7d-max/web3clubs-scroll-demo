@@ -615,3 +615,77 @@ html[data-theme="white"] .fallback-visual img {
     padding: 5px 9px;
   }
 }
+
+/* ===================== DeFi School CTA travelling border light =====================
+   ONLY the DeFi School CTA (data-slide="school"). A bright arc of the School accent
+   (#E6C3F1) circles the pill outline every 3.5s. Pure CSS (registered @property
+   angle + conic-gradient), no per-frame JS. Fallback: a static accent border.
+   Reduced motion: static border only. Other sections' CTAs are untouched. */
+@property --cta-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.slide-cta[data-slide="school"] {
+  position: relative;
+  isolation: isolate;
+  /* static border fallback (also the resting outline under the travelling light) */
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent),
+              0 0 26px color-mix(in srgb, var(--accent) 42%, transparent),
+              0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.slide-cta[data-slide="school"]::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--cta-angle),
+    color-mix(in srgb, var(--accent) 30%, transparent) 0deg,
+    color-mix(in srgb, var(--accent) 30%, transparent) 230deg,
+    var(--accent) 290deg,
+    #ffffff 325deg,
+    var(--accent) 345deg,
+    color-mix(in srgb, var(--accent) 30%, transparent) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 80%, transparent));
+  pointer-events: none;
+  z-index: -1;
+  animation: cta-border-travel 3.5s linear infinite;
+}
+
+@keyframes cta-border-travel {
+  to { --cta-angle: 360deg; }
+}
+
+html[data-theme="white"] .slide-cta[data-slide="school"] {
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent-ink, var(--accent)) 45%, transparent),
+              0 6px 18px rgba(17, 17, 17, 0.10);
+}
+html[data-theme="white"] .slide-cta[data-slide="school"]::before {
+  /* deeper accent keeps the arc readable against the off-white page */
+  background: conic-gradient(from var(--cta-angle),
+    color-mix(in srgb, var(--accent-ink, var(--accent)) 28%, transparent) 0deg,
+    color-mix(in srgb, var(--accent-ink, var(--accent)) 28%, transparent) 230deg,
+    var(--accent-ink, var(--accent)) 295deg,
+    color-mix(in srgb, var(--accent) 60%, #ffffff) 325deg,
+    var(--accent-ink, var(--accent)) 345deg,
+    color-mix(in srgb, var(--accent-ink, var(--accent)) 28%, transparent) 360deg);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 90%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-cta[data-slide="school"]::before {
+    animation: none;
+    background: color-mix(in srgb, var(--accent) 80%, transparent);
+    filter: none;
+  }
+  html[data-theme="white"] .slide-cta[data-slide="school"]::before {
+    background: color-mix(in srgb, var(--accent-ink, var(--accent)) 75%, transparent);
+  }
+}

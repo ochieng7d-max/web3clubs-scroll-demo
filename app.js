@@ -23,7 +23,7 @@ const SLIDES = [
     isVideo: false,
     poster: './assets/school.webp',
     depth: './assets/school-depth.webp',
-    aspect: 643 / 900,
+    aspect: 864 / 1080,
     tempoStyle: 'default',
   },
   {
@@ -182,14 +182,14 @@ const WHITE_INK = {
 };
 // Particle / light colour on white: deepened accent so it reads on #F7F7F5.
 const WHITE_LIGHT = {
-  school: '#A77BBA',
-  upskilling: '#C08A45',
-  compliance: '#2FA866',
-  engineering: '#7A64DC',
-  venture: '#2E86BC',
-  marketing: '#C2933C',
-  shanga: '#7C4DE0',
-  community: '#D255BE',
+  school: '#9A63B0',
+  upskilling: '#C4841C',
+  compliance: '#1F9A57',
+  engineering: '#6A52D6',
+  venture: '#1F7FB8',
+  marketing: '#B8862A',
+  shanga: '#7040DC',
+  community: '#C842B2',
 };
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -669,10 +669,7 @@ function initThreeStage() {
     void main() {
       vUv = uv;
       vec3 pos = position;
-      // Gentle organic breathing micro-lift
-      float breath = sin(uTime * 1.15 + uPhase) * 0.018;
-      pos.y += breath * (0.4 + uv.y * 0.6);
-      pos.x *= 1.0 + breath * 0.35;
+      // Characters stay rigid: no breathing deformation.
       gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
     }
   `;
@@ -680,6 +677,9 @@ function initThreeStage() {
   const charFragmentShader = `
     uniform sampler2D uMap;
     uniform sampler2D uDepth;
+    uniform sampler2D uMask;
+    uniform float uUseMask;
+    uniform vec2 uTexel;
     uniform vec2 uMouse;
     uniform float uTime;
     uniform float uPhase;
@@ -689,53 +689,47 @@ function initThreeStage() {
     uniform float uWhite;
     varying vec2 vUv;
 
+    float alphaAt(vec2 uv) {
+      if (uUseMask > 0.5) return texture2D(uMask, uv).r;
+      return texture2D(uMap, uv).a;
+    }
+
     void main() {
-      float d = texture2D(uDepth, vUv).r;
-      // Gentle breathing + mouse/tilt depth parallax
-      vec2 breathDrift = vec2(
-        sin(uTime * 0.75 + uPhase) * 0.0035,
-        cos(uTime * 0.95 + uPhase) * 0.0045
-      );
-      vec2 offset = (uMouse * uParallax + breathDrift) * (d - 0.35);
+      // Flat, very subtle pointer parallax only (no depth-dependent warp, no drift).
+      vec2 offset = uMouse * uParallax * 0.25;
       vec2 uv = clamp(vUv + offset, vec2(0.002), vec2(0.998));
 
       vec4 tex = texture2D(uMap, uv);
+      // Cut-out alpha from the still's own alpha channel, or from the matching
+      // still's alpha matte when a video clip is playing on this plane.
+      float a = alphaAt(uv);
 
-      // Soft elliptical edge vignette so plane melts cleanly into #050507
-      vec2 centered = (vUv - vec2(0.5, 0.50)) * vec2(2.05, 2.05);
-      float dist = length(centered);
-      float vig = 1.0 - smoothstep(0.68, 1.02, dist);
-      // Extra gentle fade along bottom & left edges
-      float leftFade = smoothstep(0.0, 0.14, vUv.x);
-      float rightFade = smoothstep(1.0, 0.88, vUv.x);
-      float topFade = smoothstep(1.0, 0.88, vUv.y);
-      float botFade = smoothstep(0.0, 0.10, vUv.y);
-      float mask = vig * leftFade * rightFade * topFade * botFade;
+      // Faint accent rim just outside the silhouette
+      vec2 r = uTexel * 5.0;
+      float around = 0.0;
+      around += alphaAt(uv + vec2(r.x, 0.0));
+      around += alphaAt(uv - vec2(r.x, 0.0));
+      around += alphaAt(uv + vec2(0.0, r.y));
+      around += alphaAt(uv - vec2(0.0, r.y));
+      around += alphaAt(uv + r * 0.7071);
+      around += alphaAt(uv - r * 0.7071);
+      around += alphaAt(uv + vec2(r.x, -r.y) * 0.7071);
+      around += alphaAt(uv + vec2(-r.x, r.y) * 0.7071);
+      around /= 8.0;
+      float rimOuter = max(around - a, 0.0);
+      // soft safety fade only at the extreme plane border (assets have margin there)
+      float border = smoothstep(0.0, 0.012, vUv.x) * smoothstep(1.0, 0.988, vUv.x)
+                   * smoothstep(0.0, 0.012, vUv.y) * smoothstep(1.0, 0.988, vUv.y);
 
-      // Subtle rim shimmer in section accent
-      float rim = smoothstep(0.55, 0.95, d) * 0.06 * (0.6 + 0.4 * sin(uTime * 1.4 + uPhase));
-      vec3 col = tex.rgb + uAccent * rim;
-
-      float isBg = 0.0;
-      float alpha = mask * uOpacity;
-      // White theme: the vignette may only dissolve background pixels (near the
-      // off-white backdrop). Subject pixels (dark figure, props) stay opaque, so
-      // a head or prop touching the plane edge never turns into a grey halo.
-      if (uWhite > 0.5) {
-        float bgDist = distance(tex.rgb, vec3(0.9301, 0.9301, 0.9131));
-        isBg = 1.0 - smoothstep(0.035, 0.16, bgDist);
-        float m = mix(1.0, mask, isBg);
-        // keep a soft fade at the very outer border of the plane for safety
-        alpha = m * uOpacity;
-      }
+      float rimIn = a * (1.0 - around) * 0.10;
+      vec3 col = tex.rgb + uAccent * rimIn;
+      float rimA = rimOuter * (uWhite > 0.5 ? 0.30 : 0.42);
+      float alpha = max(a, rimA);
+      col = mix(uAccent, col, a / max(alpha, 0.0001));
+      alpha *= uOpacity * border;
       if (alpha < 0.004) discard;
-      // White theme: textures are sampled in linear space; encode back to sRGB so
-      // the off-white backdrop of the stills matches the page (#F7F7F5) exactly.
-      if (uWhite > 0.5) {
-        vec3 c = clamp(col, 0.0, 1.0);
-        col = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
-      }
       gl_FragColor = vec4(col, alpha);
+      #include <colorspace_fragment>
     }
   `;
 
@@ -752,6 +746,8 @@ function initThreeStage() {
 
   function getCharOffsetX(idx = -1) {
     if (SLIDES[idx] && SLIDES[idx].id === 'upskilling') return isMobile() ? -0.35 : 1.35;
+    // DeFi School on mobile: nudge left so the whole tablet and both hands stay in frame.
+    if (SLIDES[idx] && SLIDES[idx].id === 'school' && isMobile()) return -0.22;
     return isMobile() ? 0.0 : 2.25;
   }
   function getCharOffsetY() {
@@ -768,6 +764,8 @@ function initThreeStage() {
     const posterTex = loader.load(slide.poster);
     posterTex.colorSpace = THREE.SRGBColorSpace;
     const depthTex = loader.load(slide.depth);
+    const maskTex = loader.load(BASE + 'assets/alpha/' + slide.id + '.png');
+    maskTex.minFilter = THREE.LinearFilter;
 
     let mainTex = posterTex;
 
@@ -803,13 +801,21 @@ function initThreeStage() {
       video.addEventListener('canplay', () => {
         videoEntry.ready = true;
         mat.uniforms.uMap.value = vTex;
+        // Video frames carry no alpha: reuse this section's still alpha matte as the mask.
+        mat.uniforms.uUseMask.value = 1;
         video.play().catch(() => {});
       }, { once: true });
       video.play().catch(() => {});
     }
 
     const planeH = getCharHeight();
-    const planeW = Math.min(planeH * slide.aspect, isMobile() ? 5.6 : 7.8);
+    let planeW = Math.min(planeH * slide.aspect, isMobile() ? 5.6 : 7.8);
+    let thisPlaneH = planeH;
+    if (slide.id === 'school' && isMobile()) {
+      // Slightly smaller so the tablet's right edge is not cropped by the viewport.
+      planeW *= 0.9;
+      thisPlaneH *= 0.9;
+    }
 
     const mat = new THREE.ShaderMaterial({
       vertexShader: charVertexShader,
@@ -820,6 +826,9 @@ function initThreeStage() {
       uniforms: {
         uMap: { value: mainTex },
         uDepth: { value: depthTex },
+        uMask: { value: maskTex },
+        uUseMask: { value: 0 },
+        uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 720) },
         uMouse: { value: new THREE.Vector2(0, 0) },
         uTime: { value: 0 },
         uPhase: { value: idx * 1.37 },
@@ -830,8 +839,20 @@ function initThreeStage() {
       },
     });
 
-    const charMesh = new THREE.Mesh(new THREE.PlaneGeometry(planeW, planeH, 16, 16), mat);
+    const charMesh = new THREE.Mesh(new THREE.PlaneGeometry(planeW, thisPlaneH, 16, 16), mat);
     group.add(charMesh);
+
+    // Very soft contact / ground shadow under the figure so the cut-out sits in the scene.
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: glowTex,
+      color: IS_WHITE ? 0x3a3a42 : 0x000000,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(planeW * 0.62, thisPlaneH * 0.10), shadowMat);
+    shadowMesh.position.set(0, -thisPlaneH * 0.49, -0.05);
+    group.add(shadowMesh);
 
     // Soft accent glow plane behind the character
     const glowMat = new THREE.MeshBasicMaterial({
@@ -842,7 +863,7 @@ function initThreeStage() {
       blending: LIGHT_BLEND,
       depthWrite: false,
     });
-    const glowMesh = new THREE.Mesh(new THREE.PlaneGeometry(planeW * 1.55, planeH * 1.45), glowMat);
+    const glowMesh = new THREE.Mesh(new THREE.PlaneGeometry(planeW * 1.55, thisPlaneH * 1.45), glowMat);
     glowMesh.position.set(0.15, 0.05, -0.8);
     group.add(glowMesh);
 
@@ -909,7 +930,7 @@ function initThreeStage() {
     }
 
     scene.add(group);
-    stageGroups.push({ group, charMesh, mat, glowMesh, glowMat, slide });
+    stageGroups.push({ group, charMesh, mat, glowMesh, glowMat, shadowMat, slide });
   });
 
 
@@ -1369,26 +1390,16 @@ function initThreeStage() {
       st.mat.uniforms.uTime.value = elapsed;
       st.mat.uniforms.uMouse.value.copy(smoothMouse);
 
-      // 360° Y-axis spin-in as camera arrives (delta from -1 -> -0.15 lands at 0 rad),
-      // and spins out gently as camera leaves (delta from +0.25 -> +1)
-      let spinY = 0;
-      if (delta < -0.12) {
-        const tIn = THREE.MathUtils.clamp((delta + 0.95) / 0.83, 0, 1);
-        const eased = 1 - Math.pow(1 - tIn, 3);
-        spinY = -(1 - eased) * Math.PI * 2;
-      } else if (delta > 0.22) {
-        const tOut = THREE.MathUtils.clamp((delta - 0.22) / 0.78, 0, 1);
-        spinY = Math.pow(tOut, 2) * Math.PI * 1.45;
-      }
-
-      // Add subtle pointer tilt when settled
-      st.charMesh.rotation.y = spinY + smoothMouse.x * 0.14 * opacity;
-      st.charMesh.rotation.x = -smoothMouse.y * 0.07 * opacity;
+      // No spin-in / spin-out and no pointer tilt: rotating the plane in perspective
+      // made characters look bent or deformed during section transitions.
+      st.charMesh.rotation.y = 0;
+      st.charMesh.rotation.x = 0;
 
       const scale = 0.88 + 0.12 * opacity;
       st.charMesh.scale.setScalar(scale);
 
-      st.glowMat.opacity = IS_WHITE ? 0 : opacity * (0.28 + 0.07 * Math.sin(elapsed * 1.8 + idx));
+      st.glowMat.opacity = opacity * (IS_WHITE ? 0.16 : 0.28 + 0.07 * Math.sin(elapsed * 1.8 + idx));
+      st.shadowMat.opacity = opacity * (IS_WHITE ? 0.16 : 0.45);
 
       // Pause/resume Upskilling video based on visibility
       const vid = sectionVideos[idx];
