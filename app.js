@@ -9,8 +9,26 @@ gsap.registerPlugin(ScrollTrigger);
 // ============================================================================
 const SLIDES = [
   {
-    id: 'upskilling',
+    id: 'school',
     num: '01 / 08',
+    shortName: 'DeFi School',
+    eyebrow: 'ON-CHAIN LEARNING · COHORT 01 (DEFI SCHOOL — 2026)',
+    lines: ['DEFI', 'SCHOOL'],
+    accentWord: 'SCHOOL',
+    copy: 'Hands-on learning in DeFi, from wallets and smart contracts to liquidity and on-chain governance. Learn by building with a cohort across Africa.',
+    cta: 'Apply now for 2027 courses',
+    accent: '#E6C3F1',
+    accentBright: '#F8ECFC',
+    accentDeep: '#8D5F9C',
+    isVideo: false,
+    poster: './assets/school.webp',
+    depth: './assets/school-depth.webp',
+    aspect: 643 / 900,
+    tempoStyle: 'default',
+  },
+  {
+    id: 'upskilling',
+    num: '02 / 08',
     shortName: 'Upskilling',
     eyebrow: 'CAPABILITY BUILDING',
     lines: ['Institutional', 'Upskilling'],
@@ -30,44 +48,8 @@ const SLIDES = [
     hasRing: true,
   },
   {
-    id: 'engineering',
-    num: '02 / 08',
-    shortName: 'Engineering',
-    eyebrow: 'PRODUCT ENGINEERING',
-    lines: ['Engineering', 'as a', 'Service'],
-    accentWord: 'Service',
-    copy: 'Build and ship technology with people who have done it before.',
-    cta: 'Explore engineering',
-    accent: '#AD9EFA',
-    accentBright: '#E4DEFF',
-    accentDeep: '#5C4BB0',
-    isVideo: false,
-    poster: './assets/engineering.webp',
-    depth: './assets/engineering-depth.webp',
-    aspect: 819 / 720,
-    tempoStyle: 'code',
-  },
-  {
-    id: 'marketing',
-    num: '03 / 08',
-    shortName: 'Marketing',
-    eyebrow: 'GO-TO-MARKET',
-    lines: ['Marketing &', 'Growth'],
-    accentWord: 'Growth',
-    copy: 'Launch your product, find your market, and drive adoption.',
-    cta: 'Explore marketing',
-    accent: '#FAD89E',
-    accentBright: '#FFF3DC',
-    accentDeep: '#9E7D44',
-    isVideo: false,
-    poster: './assets/marketing.webp',
-    depth: './assets/marketing-depth.webp',
-    aspect: 692 / 720,
-    tempoStyle: 'default',
-  },
-  {
     id: 'compliance',
-    num: '04 / 08',
+    num: '03 / 08',
     shortName: 'Compliance',
     eyebrow: 'REGULATORY READINESS',
     lines: ['Compliance', 'Automation'],
@@ -84,39 +66,58 @@ const SLIDES = [
     tempoStyle: 'compliance',
   },
   {
-    id: 'community',
-    num: '05 / 08',
-    shortName: 'Community',
-    eyebrow: 'BUILDER NETWORK',
-    lines: ['Community'],
-    accentWord: 'Community',
-    copy: '5,000+ developers, founders, researchers and builders.',
-    cta: 'Join the community',
-    accent: '#FA9EEB',
-    accentBright: '#FFE0FA',
-    accentDeep: '#9E4391',
+    id: 'engineering',
+    num: '04 / 08',
+    shortName: 'Engineering Services',
+    eyebrow: 'PRODUCT ENGINEERING',
+    lines: ['Engineering', 'Services'],
+    accentWord: 'Services',
+    copy: 'Build and ship technology with people who have done it before.',
+    cta: 'Explore engineering',
+    accent: '#AD9EFA',
+    accentBright: '#E4DEFF',
+    accentDeep: '#5C4BB0',
     isVideo: false,
-    poster: './assets/community.webp',
-    depth: './assets/community-depth.webp',
-    aspect: 704 / 720,
-    tempoStyle: 'default',
+    poster: './assets/engineering.webp',
+    depth: './assets/engineering-depth.webp',
+    aspect: 819 / 720,
+    tempoStyle: 'code',
   },
   {
-    id: 'school',
-    num: '06 / 08',
-    shortName: 'DeFi School',
-    eyebrow: 'ON-CHAIN LEARNING · COHORT 01 (DEFI SCHOOL — 2026)',
-    lines: ['DEFI', 'SCHOOL'],
-    accentWord: 'SCHOOL',
-    copy: 'Hands-on learning in DeFi, from wallets and smart contracts to liquidity and on-chain governance. Learn by building with a cohort across Africa.',
-    cta: 'Apply now for 2027 courses',
-    accent: '#E6C3F1',
-    accentBright: '#F8ECFC',
-    accentDeep: '#8D5F9C',
+    id: 'venture',
+    num: '05 / 08',
+    shortName: 'Venture Launchpad',
+    eyebrow: 'VENTURES',
+    lines: ['Venture', 'Launchpad'],
+    accentWord: 'Launchpad',
+    copy: 'From first prototype to launch: we back builders and ship ventures.',
+    cta: 'Launch with us',
+    accent: '#5AB4E5',
+    accentBright: '#D0EEFF',
+    accentDeep: '#266B94',
     isVideo: false,
-    poster: './assets/school.webp',
-    depth: './assets/school-depth.webp',
-    aspect: 643 / 900,
+    poster: './assets/venture.webp',
+    depth: './assets/venture-depth.webp',
+    aspect: 768 / 720,
+    tempoStyle: 'venture',
+    hasExhaust: true,
+  },
+  {
+    id: 'marketing',
+    num: '06 / 08',
+    shortName: 'Marketing',
+    eyebrow: 'GO-TO-MARKET',
+    lines: ['Marketing &', 'Growth'],
+    accentWord: 'Growth',
+    copy: 'Launch your product, find your market, and drive adoption.',
+    cta: 'Explore marketing',
+    accent: '#FAD89E',
+    accentBright: '#FFF3DC',
+    accentDeep: '#9E7D44',
+    isVideo: false,
+    poster: './assets/marketing.webp',
+    depth: './assets/marketing-depth.webp',
+    aspect: 692 / 720,
     tempoStyle: 'default',
   },
   {
@@ -138,25 +139,58 @@ const SLIDES = [
     tempoStyle: 'default',
   },
   {
-    id: 'venture',
+    id: 'community',
     num: '08 / 08',
-    shortName: 'Venture Launchpad',
-    eyebrow: 'VENTURES',
-    lines: ['Venture', 'Launchpad'],
-    accentWord: 'Launchpad',
-    copy: 'From first prototype to launch: we back builders and ship ventures.',
-    cta: 'Launch with us',
-    accent: '#5AB4E5',
-    accentBright: '#D0EEFF',
-    accentDeep: '#266B94',
+    shortName: 'Community',
+    eyebrow: 'BUILDER NETWORK',
+    lines: ['Community'],
+    accentWord: 'Community',
+    copy: '5,000+ developers, founders, researchers and builders.',
+    cta: 'Join the community',
+    accent: '#FA9EEB',
+    accentBright: '#FFE0FA',
+    accentDeep: '#9E4391',
     isVideo: false,
-    poster: './assets/venture.webp',
-    depth: './assets/venture-depth.webp',
-    aspect: 768 / 720,
-    tempoStyle: 'venture',
-    hasExhaust: true,
+    poster: './assets/community.webp',
+    depth: './assets/community-depth.webp',
+    aspect: 704 / 720,
+    tempoStyle: 'default',
   },
 ];
+
+// ============================================================================
+// THEME + ASSET BASE
+// Dark lives at the site root; the white theme lives at /white/ (or ?theme=white).
+// Both share this script, styles.css and assets. BASE points back to the root
+// from the /white/ subfolder.
+// ============================================================================
+const THEME = document.documentElement.dataset.theme === 'white' ? 'white' : 'dark';
+const IS_WHITE = THEME === 'white';
+const BASE = document.documentElement.dataset.base || './';
+const assetUrl = (p) => BASE + String(p).replace(/^\.\//, '');
+
+// Deeper accent variants used for TEXT on the white theme (fills keep the original accent).
+const WHITE_INK = {
+  school: '#7A4F8C',
+  upskilling: '#8A6230',
+  compliance: '#1E7F4B',
+  engineering: '#5B47B8',
+  venture: '#1F6F9E',
+  marketing: '#86652A',
+  shanga: '#6A3FD1',
+  community: '#A83A98',
+};
+// Particle / light colour on white: deepened accent so it reads on #F7F7F5.
+const WHITE_LIGHT = {
+  school: '#A77BBA',
+  upskilling: '#C08A45',
+  compliance: '#2FA866',
+  engineering: '#7A64DC',
+  venture: '#2E86BC',
+  marketing: '#C2933C',
+  shanga: '#7C4DE0',
+  community: '#D255BE',
+};
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = () => window.innerWidth <= 860;
@@ -188,6 +222,38 @@ function buildTitleHTML(slide) {
   }).join('');
 }
 
+// Theme-aware media: white theme uses white-background character stills in assets/white/.
+SLIDES.forEach((slide) => {
+  slide.depth = assetUrl(slide.depth);
+  slide.darkPoster = assetUrl(slide.poster);
+  slide.poster = IS_WHITE ? BASE + 'assets/white/' + slide.id + '.webp' : slide.darkPoster;
+  if (slide.mediaDesktop) slide.mediaDesktop = assetUrl(slide.mediaDesktop);
+  if (slide.mediaMobile) slide.mediaMobile = assetUrl(slide.mediaMobile);
+});
+
+// Clip slots: media/clips/<theme>_<section>.mp4 (+ optional <theme>_<section>-mobile.mp4).
+// media/clips/manifest.json lists the clip files that exist, so missing clips never
+// trigger 404 requests; sections without a clip use their living still (or, for
+// Upskilling, its built-in idle loop).
+let CLIP_MANIFEST = [];
+async function loadClipManifest() {
+  try {
+    const res = await fetch(BASE + 'media/clips/manifest.json', { cache: 'no-cache' });
+    if (!res.ok) return;
+    const data = await res.json();
+    CLIP_MANIFEST = Array.isArray(data) ? data : (Array.isArray(data.clips) ? data.clips : []);
+  } catch {
+    CLIP_MANIFEST = [];
+  }
+}
+function clipFor(slide) {
+  const desk = THEME + '_' + slide.id + '.mp4';
+  const mob = THEME + '_' + slide.id + '-mobile.mp4';
+  if (isMobile() && CLIP_MANIFEST.includes(mob)) return BASE + 'media/clips/' + mob;
+  if (CLIP_MANIFEST.includes(desk)) return BASE + 'media/clips/' + desk;
+  return null;
+}
+
 const sectionEls = [];
 const dotEls = [];
 
@@ -197,6 +263,8 @@ SLIDES.forEach((slide, idx) => {
   sec.id = `slide-${slide.id}`;
   sec.dataset.index = String(idx);
   sec.style.setProperty('--accent', slide.accent);
+  sec.style.setProperty('--accent-ink', IS_WHITE ? (WHITE_INK[slide.id] || slide.accentDeep) : slide.accent);
+  sec.dataset.slideId = slide.id;
 
   const extraBadge =
     slide.tempoStyle === 'compliance'
@@ -235,7 +303,7 @@ SLIDES.forEach((slide, idx) => {
   dot.type = 'button';
   dot.title = `${slide.num} — ${slide.shortName}`;
   dot.setAttribute('aria-label', `Jump to ${slide.shortName}`);
-  dot.style.setProperty('--dot-accent', slide.accent);
+  dot.style.setProperty('--dot-accent', IS_WHITE ? (WHITE_LIGHT[slide.id] || slide.accent) : slide.accent);
   dot.addEventListener('click', () => {
     sec.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
   });
@@ -264,7 +332,7 @@ const SLIDE_RGB = SLIDES.map((s) => ({
   base: hexToRgb(s.accent),
   bright: hexToRgb(s.accentBright),
   deep: hexToRgb(s.accentDeep),
-  three: new THREE.Color(s.accent),
+  three: new THREE.Color(IS_WHITE ? (WHITE_LIGHT[s.id] || s.accentDeep) : s.accent),
 }));
 
 const rootStyle = document.documentElement.style;
@@ -280,10 +348,20 @@ function updateLogoTint(progress) {
   const bright = lerpRgb(SLIDE_RGB[i0].bright, SLIDE_RGB[i1].bright, frac);
   const deep = lerpRgb(SLIDE_RGB[i0].deep, SLIDE_RGB[i1].deep, frac);
 
-  rootStyle.setProperty('--logo-accent', rgbStr(base));
-  rootStyle.setProperty('--logo-accent-bright', rgbStr(bright));
-  rootStyle.setProperty('--logo-accent-deep', rgbStr(deep));
-  rootStyle.setProperty('--logo-glow', rgbStr(base, 0.45));
+  if (IS_WHITE) {
+    // Darker metallic coin with accent tint so it stays readable on white.
+    const ink = lerpRgb(SLIDE_RGB[i0].deep, SLIDE_RGB[i1].deep, frac);
+    const mid = lerpRgb(ink, base, 0.45);
+    rootStyle.setProperty('--logo-accent', rgbStr(mid));
+    rootStyle.setProperty('--logo-accent-bright', rgbStr(lerpRgb(base, [255, 255, 255], 0.35)));
+    rootStyle.setProperty('--logo-accent-deep', rgbStr(lerpRgb(ink, [20, 20, 24], 0.35)));
+    rootStyle.setProperty('--logo-glow', rgbStr(base, 0.35));
+  } else {
+    rootStyle.setProperty('--logo-accent', rgbStr(base));
+    rootStyle.setProperty('--logo-accent-bright', rgbStr(bright));
+    rootStyle.setProperty('--logo-accent-deep', rgbStr(deep));
+    rootStyle.setProperty('--logo-glow', rgbStr(base, 0.45));
+  }
 }
 
 // Continuous accumulated Y-axis rotation (no snap at 360°)
@@ -529,7 +607,7 @@ setupTextAnimations();
 if (prefersReducedMotion || !hasWebGL()) {
   document.body.classList.add(prefersReducedMotion ? 'reduced-motion' : 'no-webgl');
 } else {
-  initThreeStage();
+  loadClipManifest().then(() => initThreeStage());
 }
 
 function initThreeStage() {
@@ -551,10 +629,10 @@ function initThreeStage() {
   let currentDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   renderer.setPixelRatio(currentDpr);
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setClearColor(0x050507, 1);
+  renderer.setClearColor(IS_WHITE ? 0xf7f7f5 : 0x050507, 1);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x050507, 0.032);
+  scene.fog = new THREE.FogExp2(IS_WHITE ? 0xf7f7f5 : 0x050507, IS_WHITE ? 0.026 : 0.032);
 
   const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
 
@@ -608,6 +686,7 @@ function initThreeStage() {
     uniform float uOpacity;
     uniform float uParallax;
     uniform vec3 uAccent;
+    uniform float uWhite;
     varying vec2 vUv;
 
     void main() {
@@ -637,23 +716,42 @@ function initThreeStage() {
       float rim = smoothstep(0.55, 0.95, d) * 0.06 * (0.6 + 0.4 * sin(uTime * 1.4 + uPhase));
       vec3 col = tex.rgb + uAccent * rim;
 
+      float isBg = 0.0;
       float alpha = mask * uOpacity;
+      // White theme: the vignette may only dissolve background pixels (near the
+      // off-white backdrop). Subject pixels (dark figure, props) stay opaque, so
+      // a head or prop touching the plane edge never turns into a grey halo.
+      if (uWhite > 0.5) {
+        float bgDist = distance(tex.rgb, vec3(0.9301, 0.9301, 0.9131));
+        isBg = 1.0 - smoothstep(0.035, 0.16, bgDist);
+        float m = mix(1.0, mask, isBg);
+        // keep a soft fade at the very outer border of the plane for safety
+        alpha = m * uOpacity;
+      }
       if (alpha < 0.004) discard;
+      // White theme: textures are sampled in linear space; encode back to sRGB so
+      // the off-white backdrop of the stills matches the page (#F7F7F5) exactly.
+      if (uWhite > 0.5) {
+        vec3 c = clamp(col, 0.0, 1.0);
+        col = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+      }
       gl_FragColor = vec4(col, alpha);
     }
   `;
 
   const loader = new THREE.TextureLoader();
   const stageGroups = [];
-  let upskillingVideo = null;
-  let upskillingVideoReady = false;
+  const sectionVideos = []; // { idx, video, ready }
+  const LIGHT_BLEND = IS_WHITE ? THREE.NormalBlending : THREE.AdditiveBlending;
+  const lightColor = (slide) => new THREE.Color(IS_WHITE ? (WHITE_LIGHT[slide.id] || slide.accentDeep) : slide.accent);
   let upskillingRing = null;
+  let upskillingInnerRing = null;
   let ventureExhaust = null;
   let exhaustPositions = null;
   let exhaustSeeds = null;
 
   function getCharOffsetX(idx = -1) {
-    if (idx === 0) return isMobile() ? -0.35 : 1.35;
+    if (SLIDES[idx] && SLIDES[idx].id === 'upskilling') return isMobile() ? -0.35 : 1.35;
     return isMobile() ? 0.0 : 2.25;
   }
   function getCharOffsetY() {
@@ -673,10 +771,21 @@ function initThreeStage() {
 
     let mainTex = posterTex;
 
-    // Slide 0: Upskilling real VideoTexture (muted, loop, playsinline, poster fallback)
-    if (slide.isVideo) {
+    // Clip slot: media/clips/<theme>_<section>.mp4 plays as a VideoTexture when listed in
+    // the manifest; otherwise Upskilling keeps its built-in idle loop (white-background
+    // version on the white theme) and every other section uses its living still.
+    const clipSrc = clipFor(slide);
+    let videoSrc = clipSrc;
+    if (!videoSrc && slide.isVideo) {
+      videoSrc = IS_WHITE
+        ? BASE + (isMobile() ? 'assets/white/upskilling-mobile.mp4' : 'assets/white/upskilling-desktop.mp4')
+        : (isMobile() ? slide.mediaMobile : slide.mediaDesktop);
+    }
+    const videoEntry = { idx, video: null, ready: false };
+    sectionVideos.push(videoEntry);
+    if (videoSrc) {
       const video = document.createElement('video');
-      video.src = isMobile() ? slide.mediaMobile : slide.mediaDesktop;
+      video.src = videoSrc;
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
@@ -684,7 +793,7 @@ function initThreeStage() {
       video.setAttribute('muted', '');
       video.preload = 'auto';
       video.crossOrigin = 'anonymous';
-      upskillingVideo = video;
+      videoEntry.video = video;
 
       const vTex = new THREE.VideoTexture(video);
       vTex.colorSpace = THREE.SRGBColorSpace;
@@ -692,7 +801,7 @@ function initThreeStage() {
       vTex.magFilter = THREE.LinearFilter;
 
       video.addEventListener('canplay', () => {
-        upskillingVideoReady = true;
+        videoEntry.ready = true;
         mat.uniforms.uMap.value = vTex;
         video.play().catch(() => {});
       }, { once: true });
@@ -717,6 +826,7 @@ function initThreeStage() {
         uOpacity: { value: idx === 0 ? 1 : 0 },
         uParallax: { value: slide.isVideo ? 0.014 : 0.028 },
         uAccent: { value: new THREE.Color(slide.accent) },
+        uWhite: { value: IS_WHITE ? 1 : 0 },
       },
     });
 
@@ -726,10 +836,10 @@ function initThreeStage() {
     // Soft accent glow plane behind the character
     const glowMat = new THREE.MeshBasicMaterial({
       map: glowTex,
-      color: new THREE.Color(slide.accent),
+      color: lightColor(slide),
       transparent: true,
-      opacity: idx === 0 ? 0.34 : 0,
-      blending: THREE.AdditiveBlending,
+      opacity: idx === 0 ? (IS_WHITE ? 0.22 : 0.34) : 0,
+      blending: LIGHT_BLEND,
       depthWrite: false,
     });
     const glowMesh = new THREE.Mesh(new THREE.PlaneGeometry(planeW * 1.55, planeH * 1.45), glowMat);
@@ -752,10 +862,10 @@ function initThreeStage() {
       const rMat = new THREE.PointsMaterial({
         size: isMobile() ? 0.11 : 0.13,
         map: dotTex,
-        color: new THREE.Color(slide.accent),
+        color: lightColor(slide),
         transparent: true,
         opacity: 0.78,
-        blending: THREE.AdditiveBlending,
+        blending: LIGHT_BLEND,
         depthWrite: false,
       });
       upskillingRing = new THREE.Points(rGeo, rMat);
@@ -763,11 +873,17 @@ function initThreeStage() {
       upskillingRing.rotation.z = -0.18;
       upskillingRing.position.set(0.15, -0.35, -0.15);
       group.add(upskillingRing);
+      // Inner concentric dashed ring, turning the opposite way (clockwise)
+      upskillingInnerRing = makeDashedRing(1.95, slide, 0.55, 0.22, 0.16, 0.62);
+      upskillingInnerRing.rotation.x = 0.42;
+      upskillingInnerRing.rotation.z = -0.18;
+      upskillingInnerRing.position.copy(upskillingRing.position);
+      group.add(upskillingInnerRing);
     }
 
     // Venture Launchpad blue (#5AB4E5) exhaust particle plume
     if (slide.hasExhaust) {
-      const exCount = isMobile() ? 140 : 280;
+      const exCount = isMobile() ? 110 : 280;
       exhaustPositions = new Float32Array(exCount * 3);
       exhaustSeeds = new Float32Array(exCount * 3);
       for (let i = 0; i < exCount; i++) {
@@ -780,10 +896,10 @@ function initThreeStage() {
       const exMat = new THREE.PointsMaterial({
         size: isMobile() ? 0.16 : 0.21,
         map: dotTex,
-        color: new THREE.Color('#5AB4E5'),
+        color: new THREE.Color(IS_WHITE ? '#2E86BC' : '#5AB4E5'),
         transparent: true,
         opacity: 0.0,
-        blending: THREE.AdditiveBlending,
+        blending: LIGHT_BLEND,
         depthWrite: false,
       });
       ventureExhaust = new THREE.Points(exGeo, exMat);
@@ -795,6 +911,313 @@ function initThreeStage() {
     scene.add(group);
     stageGroups.push({ group, charMesh, mat, glowMesh, glowMat, slide });
   });
+
+
+
+  // ==========================================================================
+  // Per-section animated accent lights (lightweight, accent-coloured)
+  // School — drifting dots + tablet glow pulse; Compliance — scan-line sweep +
+  // seal pulse; Engineering — scrolling code-line glints; Venture — exhaust
+  // (above) + launch light flicker; Marketing — gold ribbon arcs + bursts;
+  // Shanga — violet robot-light pulses/sparks; Upskilling — ring (above) +
+  // staircase light twinkles; Community — pink connecting lines between nodes.
+  // ==========================================================================
+  const sectionLights = [];
+  const LIGHT_N = (mobile, desktop) => (isMobile() ? mobile : desktop);
+
+  function makePoints(positions, slide, size, opacity) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const m = new THREE.PointsMaterial({
+      size, map: dotTex, color: lightColor(slide), transparent: true, opacity,
+      blending: LIGHT_BLEND, depthWrite: false,
+    });
+    return new THREE.Points(g, m);
+  }
+  function makeGlow(slide, w, h, opacity) {
+    const m = new THREE.MeshBasicMaterial({
+      map: glowTex, color: lightColor(slide), transparent: true, opacity,
+      blending: LIGHT_BLEND, depthWrite: false,
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    return mesh;
+  }
+  function makeLine(pts, slide, opacity) {
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    const m = new THREE.LineBasicMaterial({
+      color: lightColor(slide), transparent: true, opacity, blending: LIGHT_BLEND, depthWrite: false,
+    });
+    return new THREE.Line(g, m);
+  }
+
+  // Dashed ring used for counter-rotating concentric rings. Dashes make the slow
+  // rotation readable; a plain circle would look static.
+  function makeDashedRing(radius, slide, opacity, dash, gap, squashY = 1) {
+    const seg = isMobile() ? 56 : 96;
+    const pts = [];
+    for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius * squashY, 0));
+    }
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    const m = new THREE.LineDashedMaterial({
+      color: lightColor(slide), transparent: true, opacity, blending: LIGHT_BLEND, depthWrite: false,
+      dashSize: dash, gapSize: gap,
+    });
+    const line = new THREE.Line(g, m);
+    line.computeLineDistances();
+    return line;
+  }
+
+  function createSectionLights(slide, group, planeW, planeH) {
+    const L = { id: slide.id, items: [], update: null };
+    const add = (o) => { group.add(o); L.items.push(o); return o; };
+    const W = planeW, H = planeH;
+
+    if (slide.id === 'school') {
+      const n = LIGHT_N(60, 110);
+      const pos = new Float32Array(n * 3);
+      const seed = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * W * 1.25;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * H * 1.05;
+        pos[i * 3 + 2] = -0.3 + Math.random() * 0.6;
+        seed[i * 2] = 0.12 + Math.random() * 0.25;
+        seed[i * 2 + 1] = Math.random() * Math.PI * 2;
+      }
+      const pts = add(makePoints(pos, slide, isMobile() ? 0.09 : 0.1, 0.85));
+      const tablet = add(makeGlow(slide, W * 0.62, H * 0.34, 0.3));
+      tablet.position.set(-W * 0.02, -H * 0.2, 0.15);
+      L.update = (t, dt) => {
+        const arr = pts.geometry.attributes.position.array;
+        for (let i = 0; i < n; i++) {
+          arr[i * 3 + 1] += seed[i * 2] * dt;
+          arr[i * 3] += Math.sin(t * 0.6 + seed[i * 2 + 1]) * dt * 0.08;
+          if (arr[i * 3 + 1] > H * 0.55) arr[i * 3 + 1] = -H * 0.55;
+        }
+        pts.geometry.attributes.position.needsUpdate = true;
+        tablet.material.opacity = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(t * 1.6));
+      };
+    } else if (slide.id === 'compliance') {
+      const scan = add(makeGlow(slide, W * 0.95, H * 0.07, 0.55));
+      scan.position.z = 0.2;
+      const seal = add(makeGlow(slide, W * 0.34, W * 0.34, 0.35));
+      seal.position.set(W * 0.2, H * 0.2, 0.18);
+      // Verification seal: outer ring slowly anti-clockwise, inner ring clockwise
+      const sealOuter = add(makeDashedRing(W * 0.2, slide, 0.6, W * 0.05, W * 0.03));
+      const sealInner = add(makeDashedRing(W * 0.145, slide, 0.5, W * 0.025, W * 0.035));
+      [sealOuter, sealInner].forEach((rg) => rg.position.copy(seal.position));
+      const n = LIGHT_N(40, 80);
+      const pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * W * 0.9;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * H;
+        pos[i * 3 + 2] = 0.22;
+      }
+      const pts = add(makePoints(pos, slide, 0.07, 0.0));
+      L.update = (t) => {
+        const cyc = (t * 0.22) % 1;
+        scan.position.y = H * 0.5 - cyc * H;
+        scan.material.opacity = 0.55 * Math.sin(cyc * Math.PI);
+        seal.material.opacity = 0.18 + 0.32 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.2), 2);
+        const s = 1 + 0.08 * Math.sin(t * 2.2);
+        seal.scale.setScalar(s);
+        sealOuter.rotation.z = t * 0.12;
+        sealInner.rotation.z = -t * 0.2;
+        sealOuter.material.opacity = 0.4 + 0.25 * (0.5 + 0.5 * Math.sin(t * 1.1));
+        // faint scan sparkles following the line
+        const arr = pts.geometry.attributes.position.array;
+        for (let i = 0; i < n; i++) arr[i * 3 + 1] = scan.position.y + (Math.random() - 0.5) * 0.05;
+        pts.geometry.attributes.position.needsUpdate = true;
+        pts.material.opacity = 0.7 * Math.sin(cyc * Math.PI);
+      };
+    } else if (slide.id === 'engineering') {
+      const rows = isMobile() ? 7 : 10;
+      const lines = [];
+      for (let r = 0; r < rows; r++) {
+        const len = W * (0.12 + Math.random() * 0.22);
+        const ln = add(makeGlow(slide, len, H * 0.012 + 0.02, 0.6));
+        ln.position.set(0, 0, 0.2);
+        lines.push({ ln, len, y: H * 0.42 - r * (H * 0.84 / rows), speed: 0.12 + Math.random() * 0.18, off: Math.random(), x0: -W * 0.55 + Math.random() * W * 0.2 });
+      }
+      const caret = add(makeGlow(slide, 0.12, 0.26, 0.8));
+      caret.position.z = 0.22;
+      L.update = (t) => {
+        lines.forEach((o, r) => {
+          const u = (t * o.speed + o.off) % 1;
+          o.ln.position.x = o.x0 + u * (W * 1.1);
+          o.ln.position.y = o.y;
+          o.ln.material.opacity = 0.65 * Math.sin(u * Math.PI);
+          if (r === 3) {
+            caret.position.set(o.ln.position.x + o.len / 2 + 0.08, o.y, 0.22);
+            caret.material.opacity = (Math.floor(t * 2.2) % 2 === 0) ? 0.85 : 0.1;
+          }
+        });
+      };
+    } else if (slide.id === 'venture') {
+      const flick = [];
+      const spots = [[0.17, -0.36], [0.1, -0.3], [0.24, -0.3], [0.17, -0.12]];
+      spots.forEach(([fx, fy], i) => {
+        const g = add(makeGlow(slide, W * (i === 3 ? 0.16 : 0.26), W * (i === 3 ? 0.16 : 0.26), 0.5));
+        g.position.set(W * fx, H * fy, 0.25);
+        flick.push({ g, ph: i * 1.7 });
+      });
+      const n = LIGHT_N(50, 90);
+      const pos = new Float32Array(n * 3);
+      const sd = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        pos[i * 3] = W * 0.17 + (Math.random() - 0.5) * W * 0.3;
+        pos[i * 3 + 1] = -H * 0.36 - Math.random() * H * 0.25;
+        pos[i * 3 + 2] = 0.24;
+        sd[i] = Math.random() * 10;
+      }
+      const sparks = add(makePoints(pos, slide, isMobile() ? 0.08 : 0.09, 0.8));
+      L.update = (t, dt) => {
+        flick.forEach((f) => {
+          const v = 0.55 + 0.45 * Math.sin(t * 11 + f.ph) * Math.sin(t * 6.3 + f.ph * 2.1);
+          f.g.material.opacity = 0.15 + 0.6 * Math.max(0, v);
+        });
+        const arr = sparks.geometry.attributes.position.array;
+        for (let i = 0; i < n; i++) {
+          arr[i * 3 + 1] -= dt * (0.5 + (sd[i] % 1) * 0.8);
+          if (arr[i * 3 + 1] < -H * 0.62) arr[i * 3 + 1] = -H * 0.36;
+        }
+        sparks.geometry.attributes.position.needsUpdate = true;
+      };
+    } else if (slide.id === 'marketing') {
+      const arcs = [];
+      for (let k = 0; k < 3; k++) {
+        const pts = [];
+        const R = W * (0.36 + k * 0.09);
+        for (let i = 0; i <= 48; i++) {
+          const a = -0.9 + (i / 48) * 2.2;
+          pts.push(new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R * 0.8, 0));
+        }
+        const arc = add(makeLine(pts, slide, 0.55));
+        arc.position.set(W * 0.2, H * 0.02, 0.18);
+        arcs.push(arc);
+      }
+      const n = LIGHT_N(60, 110);
+      const pos = new Float32Array(n * 3);
+      const vel = new Float32Array(n * 3);
+      const life = new Float32Array(n);
+      const reset = (i, initial) => {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 0.5 + Math.random() * 1.1;
+        pos[i * 3] = W * 0.22; pos[i * 3 + 1] = H * 0.02; pos[i * 3 + 2] = 0.2;
+        vel[i * 3] = Math.cos(a) * sp; vel[i * 3 + 1] = Math.sin(a) * sp; vel[i * 3 + 2] = 0;
+        life[i] = initial ? Math.random() * 2.2 : 0;
+      };
+      for (let i = 0; i < n; i++) reset(i, true);
+      const burst = add(makePoints(pos, slide, isMobile() ? 0.08 : 0.095, 0.85));
+      L.update = (t, dt) => {
+        arcs.forEach((arc, k) => {
+          arc.rotation.z = t * (0.25 + k * 0.08) * (k % 2 ? -1 : 1);
+          arc.material.opacity = 0.3 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.4 + k));
+        });
+        const arr = burst.geometry.attributes.position.array;
+        for (let i = 0; i < n; i++) {
+          life[i] += dt;
+          if (life[i] > 2.2) reset(i, false);
+          arr[i * 3] += vel[i * 3] * dt;
+          arr[i * 3 + 1] += vel[i * 3 + 1] * dt;
+          vel[i * 3] *= 0.985; vel[i * 3 + 1] *= 0.985;
+        }
+        burst.geometry.attributes.position.needsUpdate = true;
+        const cyc = (t % 2.2) / 2.2;
+        burst.material.opacity = 0.9 * (1 - cyc * 0.8);
+      };
+    } else if (slide.id === 'shanga') {
+      const pulses = [];
+      [[-0.02, -0.2, 0.34], [-0.1, -0.02, 0.12], [0.05, -0.02, 0.12]].forEach(([fx, fy, sz], i) => {
+        const g = add(makeGlow(slide, W * sz, W * sz, 0.4));
+        g.position.set(W * fx, H * fy, 0.2);
+        pulses.push({ g, ph: i * 2.1 });
+      });
+      const n = LIGHT_N(60, 110);
+      const pos = new Float32Array(n * 3);
+      const sd = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) {
+        pos[i * 3] = W * -0.02 + (Math.random() - 0.5) * W * 0.36;
+        pos[i * 3 + 1] = -H * 0.2 + Math.random() * H * 0.1;
+        pos[i * 3 + 2] = 0.22;
+        sd[i * 2] = 0.3 + Math.random() * 0.7;
+        sd[i * 2 + 1] = (Math.random() - 0.5) * 0.5;
+      }
+      const sparks = add(makePoints(pos, slide, isMobile() ? 0.07 : 0.08, 0.85));
+      L.update = (t, dt) => {
+        pulses.forEach((p) => {
+          p.g.material.opacity = 0.15 + 0.45 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.6 + p.ph), 3);
+        });
+        const arr = sparks.geometry.attributes.position.array;
+        for (let i = 0; i < n; i++) {
+          arr[i * 3 + 1] += sd[i * 2] * dt;
+          arr[i * 3] += sd[i * 2 + 1] * dt;
+          if (arr[i * 3 + 1] > H * 0.12) {
+            arr[i * 3 + 1] = -H * 0.22;
+            arr[i * 3] = W * -0.02 + (Math.random() - 0.5) * W * 0.36;
+          }
+        }
+        sparks.geometry.attributes.position.needsUpdate = true;
+      };
+    } else if (slide.id === 'upskilling') {
+      // Staircase light twinkles (the spinning ring is built above)
+      const n = LIGHT_N(36, 64);
+      const pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const u = i / n;
+        pos[i * 3] = W * (0.02 + u * 0.36) + (Math.random() - 0.5) * 0.12;
+        pos[i * 3 + 1] = -H * 0.46 + u * H * 0.62 + (Math.random() - 0.5) * 0.1;
+        pos[i * 3 + 2] = 0.2;
+      }
+      const tw = add(makePoints(pos, slide, isMobile() ? 0.1 : 0.12, 0.8));
+      L.update = (t) => {
+        tw.material.opacity = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(t * 2.4));
+        tw.material.size = (isMobile() ? 0.1 : 0.12) * (1 + 0.25 * Math.sin(t * 3.1));
+      };
+    } else if (slide.id === 'community') {
+      const nodes = isMobile() ? 9 : 13;
+      const np = [];
+      for (let i = 0; i < nodes; i++) {
+        np.push(new THREE.Vector3((Math.random() - 0.5) * W * 1.05, (Math.random() - 0.5) * H * 0.95, 0.18));
+      }
+      const nodePts = add(makePoints(new Float32Array(np.flatMap((v) => [v.x, v.y, v.z])), slide, isMobile() ? 0.14 : 0.17, 0.9));
+      const segs = [];
+      for (let i = 0; i < nodes; i++) {
+        const d = np.map((q, j) => [q.distanceTo(np[i]), j]).filter((x) => x[1] !== i).sort((a, b) => a[0] - b[0]);
+        for (let k = 0; k < 2; k++) {
+          const j = d[k][1];
+          const key = Math.min(i, j) + '-' + Math.max(i, j);
+          if (!segs.some((x) => x.key === key)) segs.push({ key, a: np[i], b: np[j] });
+        }
+      }
+      const lp = [];
+      segs.forEach((sg) => lp.push(sg.a, sg.b));
+      const lg = new THREE.BufferGeometry().setFromPoints(lp);
+      const lm = new THREE.LineBasicMaterial({ color: lightColor(slide), transparent: true, opacity: 0.5, blending: LIGHT_BLEND, depthWrite: false });
+      add(new THREE.LineSegments(lg, lm));
+      // travelling light pulses along the links
+      const pn = segs.length;
+      const ppos = new Float32Array(pn * 3);
+      const pulses = add(makePoints(ppos, slide, isMobile() ? 0.12 : 0.14, 0.95));
+      L.update = (t) => {
+        lm.opacity = 0.35 + 0.25 * (0.5 + 0.5 * Math.sin(t * 1.3));
+        nodePts.material.size = (isMobile() ? 0.14 : 0.17) * (1 + 0.18 * Math.sin(t * 2.0));
+        segs.forEach((sg, i) => {
+          const u = (t * 0.35 + i * 0.17) % 1;
+          ppos[i * 3] = sg.a.x + (sg.b.x - sg.a.x) * u;
+          ppos[i * 3 + 1] = sg.a.y + (sg.b.y - sg.a.y) * u;
+          ppos[i * 3 + 2] = 0.2;
+        });
+        pulses.geometry.attributes.position.needsUpdate = true;
+      };
+    }
+    L.setVisible = (v) => L.items.forEach((o) => { o.visible = v; });
+    sectionLights[SLIDES.indexOf(slide)] = L;
+    return L;
+  }
+
+  stageGroups.forEach((st) => createSectionLights(st.slide, st.group, st.charMesh.geometry.parameters.width, st.charMesh.geometry.parameters.height));
 
   // Global sparse ambient particles along the 3D rail
   // Mobile: 450, Desktop: 1450 (within spec: 300–600 mobile, ~1500 desktop)
@@ -812,10 +1235,10 @@ function initThreeStage() {
   const pMat = new THREE.PointsMaterial({
     size: isMobile() ? 0.10 : 0.115,
     map: dotTex,
-    color: new THREE.Color(SLIDES[0].accent),
+    color: lightColor(SLIDES[0]),
     transparent: true,
-    opacity: 0.52,
-    blending: THREE.AdditiveBlending,
+    opacity: IS_WHITE ? 0.62 : 0.52,
+    blending: LIGHT_BLEND,
     depthWrite: false,
   });
   const ambientParticles = new THREE.Points(pGeo, pMat);
@@ -856,10 +1279,11 @@ function initThreeStage() {
   let isHidden = document.hidden;
   document.addEventListener('visibilitychange', () => {
     isHidden = document.hidden;
-    if (upskillingVideo) {
-      if (isHidden) upskillingVideo.pause();
-      else if (scrollState.progress < 1.15) upskillingVideo.play().catch(() => {});
-    }
+    sectionVideos.forEach((v) => {
+      if (!v.video) return;
+      if (isHidden) v.video.pause();
+      else if (Math.abs(scrollState.progress - v.idx) < 1.15) v.video.play().catch(() => {});
+    });
   });
 
   // Adaptive quality step-down if FPS < 45
@@ -902,6 +1326,7 @@ function initThreeStage() {
           lowTier = true;
           pGeo.setDrawRange(0, Math.floor(maxParticles * 0.55));
           if (upskillingRing) upskillingRing.visible = false;
+          if (upskillingInnerRing) upskillingInnerRing.visible = false;
           currentDpr = Math.min(currentDpr, 1.0);
           renderer.setPixelRatio(currentDpr);
         }
@@ -963,28 +1388,45 @@ function initThreeStage() {
       const scale = 0.88 + 0.12 * opacity;
       st.charMesh.scale.setScalar(scale);
 
-      st.glowMat.opacity = opacity * (0.28 + 0.07 * Math.sin(elapsed * 1.8 + idx));
+      st.glowMat.opacity = IS_WHITE ? 0 : opacity * (0.28 + 0.07 * Math.sin(elapsed * 1.8 + idx));
 
       // Pause/resume Upskilling video based on visibility
-      if (idx === 0 && upskillingVideo && upskillingVideoReady) {
-        if (absD < 1.1 && upskillingVideo.paused) {
-          upskillingVideo.play().catch(() => {});
-        } else if (absD >= 1.1 && !upskillingVideo.paused) {
-          upskillingVideo.pause();
+      const vid = sectionVideos[idx];
+      if (vid && vid.video && vid.ready) {
+        if (absD < 1.1 && vid.video.paused) {
+          vid.video.play().catch(() => {});
+        } else if (absD >= 1.1 && !vid.video.paused) {
+          vid.video.pause();
         }
       }
     });
 
     // 7. Upskilling spinning particle ring
     if (upskillingRing && upskillingRing.visible) {
-      upskillingRing.rotation.y = elapsed * 0.55;
-      const upVis = THREE.MathUtils.clamp(1 - Math.abs(p) / 0.95, 0, 1);
-      upskillingRing.material.opacity = upVis * 0.78;
+      // Outer particle ring drifts slowly anti-clockwise
+      upskillingRing.rotation.y = elapsed * 0.16;
+      if (upskillingInnerRing) {
+        upskillingInnerRing.visible = upskillingRing.visible;
+        // Inner ring turns clockwise, gently
+        upskillingInnerRing.rotation.y = -elapsed * 0.24;
+        upskillingInnerRing.material.opacity = upskillingRing.material.opacity * 0.7;
+      }
+      const upVis = THREE.MathUtils.clamp(1 - Math.abs(p - SLIDES.findIndex((x) => x.id === 'upskilling')) / 0.95, 0, 1);
+      upskillingRing.material.opacity = upVis * (IS_WHITE ? 0.9 : 0.78);
+      
     }
+
+    // 7b. Per-section accent lights (only while their section is on screen; skipped on low tier)
+    sectionLights.forEach((L, idx) => {
+      if (!L) return;
+      const vis = !lowTier && Math.abs(p - idx) < 1.2;
+      L.setVisible(vis);
+      if (vis && L.update && !prefersReducedMotion) L.update(elapsed, dt);
+    });
 
     // 8. Venture Launchpad blue (#5AB4E5) exhaust particle plume
     if (ventureExhaust && exhaustPositions && exhaustSeeds) {
-      const vVis = THREE.MathUtils.clamp(1 - Math.abs(p - 7) / 0.95, 0, 1);
+      const vVis = THREE.MathUtils.clamp(1 - Math.abs(p - SLIDES.findIndex((x) => x.id === 'venture')) / 0.95, 0, 1);
       ventureExhaust.material.opacity = vVis * 0.85;
       if (vVis > 0.01) {
         const count = exhaustSeeds.length / 3;

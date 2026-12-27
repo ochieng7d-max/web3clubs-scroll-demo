@@ -118,7 +118,9 @@ body.reduced-motion #webgl-canvas {
     var(--logo-accent) 66%,
     var(--logo-accent-deep) 100%
   );
-  backface-visibility: visible;
+  /* Hide the reverse side so the mirrored back face never shows beside the front */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 .logo-back {
@@ -130,11 +132,16 @@ body.reduced-motion #webgl-canvas {
     #ffffff 54%,
     var(--logo-accent-deep) 100%
   );
-  backface-visibility: visible;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 /* Inner extruded metallic edge slices (visible when turning edge-on) */
 .logo-slice {
+  /* Edge slices are copies of the logo silhouette; seen from the reverse side they
+     sat in front of the mirrored back face and read as a second logo. Hidden so
+     exactly one logo is visible at every rotation angle. */
+  display: none;
   transform: translateZ(var(--z, 0px));
   background: linear-gradient(
     180deg,
@@ -492,5 +499,119 @@ body.reduced-motion .fallback-visual {
   .slide-cta {
     padding: 13px 24px;
     font-size: 14px;
+  }
+}
+
+/* Theme toggle (Dark / White) */
+.theme-toggle {
+  position: fixed;
+  right: clamp(16px, 4.2vw, 56px);
+  bottom: 22px;
+  z-index: 40;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.theme-toggle a {
+  color: rgba(245, 245, 247, 0.62);
+  text-decoration: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+.theme-toggle a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+/* ===================== WHITE THEME ===================== */
+html[data-theme="white"] {
+  --bg: #F7F7F5;
+  --text: #111111;
+  --text-muted: rgba(17, 17, 17, 0.74);
+  --cta-ink: #141418;
+}
+html[data-theme="white"] .slide-content {
+  text-shadow: none;
+}
+html[data-theme="white"] .nav-active-label {
+  color: rgba(17, 17, 17, 0.66);
+}
+html[data-theme="white"] .nav-dot {
+  background: rgba(17, 17, 17, 0.2);
+}
+html[data-theme="white"] .nav-dot:hover {
+  background: rgba(17, 17, 17, 0.45);
+}
+html[data-theme="white"] .nav-dot.is-active {
+  background: var(--dot-accent, #111111);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot-accent, #111111) 22%, transparent);
+}
+html[data-theme="white"] .scroll-cue-text {
+  color: rgba(17, 17, 17, 0.55);
+}
+html[data-theme="white"] .slide-number {
+  color: rgba(17, 17, 17, 0.58);
+}
+html[data-theme="white"] .slide-eyebrow,
+html[data-theme="white"] .compliance-tick,
+html[data-theme="white"] .venture-countdown,
+html[data-theme="white"] .is-accent-word,
+html[data-theme="white"] .is-accent-word .title-char {
+  color: var(--accent-ink, var(--accent));
+}
+html[data-theme="white"] .compliance-tick {
+  border-color: var(--accent-ink, var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+html[data-theme="white"] .venture-countdown {
+  text-shadow: none;
+}
+html[data-theme="white"] .is-accent-word,
+html[data-theme="white"] .is-accent-word .title-char {
+  text-shadow: none;
+}
+html[data-theme="white"] .code-caret {
+  background: var(--accent-ink, var(--accent));
+  box-shadow: none;
+}
+html[data-theme="white"] .slide-cta {
+  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.10), 0 0 0 1px rgba(17, 17, 17, 0.04);
+}
+html[data-theme="white"] .slide-cta:hover,
+html[data-theme="white"] .slide-cta:focus-visible {
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.14);
+  outline-color: #111111;
+}
+html[data-theme="white"] .theme-toggle {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(17, 17, 17, 0.12);
+}
+html[data-theme="white"] .theme-toggle a {
+  color: rgba(17, 17, 17, 0.6);
+}
+html[data-theme="white"] .theme-toggle a[aria-current="page"] {
+  background: #111111;
+  color: #ffffff;
+}
+html[data-theme="white"] .fallback-visual img {
+  box-shadow: none;
+}
+@media (max-width: 860px) {
+  .theme-toggle {
+    right: 14px;
+    bottom: 14px;
+    font-size: 10px;
+  }
+  .theme-toggle a {
+    padding: 5px 9px;
   }
 }
