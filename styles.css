@@ -1,0 +1,496 @@
+:root {
+  --bg: #050507;
+  --text: #f5f5f7;
+  --text-muted: rgba(245, 245, 247, 0.76);
+  --cta-ink: #1a1a1e;
+  --logo-accent: #FAD09E;
+  --logo-accent-bright: #FFF0D8;
+  --logo-accent-deep: #A67E4E;
+  --logo-glow: rgba(250, 208, 158, 0.42);
+  /* Measured on 1280x720 dark slides: logo is 78px (10.833% of H).
+     0.75x target = 8.125% of viewport height. Aspect ratio = 185 / 230. */
+  --logo-h: 8.125svh;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Fixed Three.js canvas behind everything */
+#webgl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
+
+body.no-webgl #webgl-canvas,
+body.reduced-motion #webgl-canvas {
+  display: none;
+}
+
+/* Header */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: clamp(18px, 3vh, 34px) clamp(20px, 4.2vw, 56px);
+  pointer-events: none;
+}
+
+.logo-link {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  outline: none;
+}
+
+/* 3D Y-Axis Metallic Coin Logo */
+.logo-stage {
+  height: var(--logo-h);
+  aspect-ratio: 185 / 230;
+  perspective: 520px;
+  perspective-origin: 50% 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 14px var(--logo-glow));
+}
+
+.logo-coin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: translate3d(0, 0, 0) rotateY(0deg);
+}
+
+.logo-layer {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url('./assets/logo.png');
+  mask-image: url('./assets/logo.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  pointer-events: none;
+}
+
+/* Front & back metallic specular faces */
+.logo-front {
+  transform: translateZ(3.1px);
+  background: linear-gradient(
+    132deg,
+    var(--logo-accent-bright) 0%,
+    var(--logo-accent) 36%,
+    #ffffff 50%,
+    var(--logo-accent) 66%,
+    var(--logo-accent-deep) 100%
+  );
+  backface-visibility: visible;
+}
+
+.logo-back {
+  transform: translateZ(-3.1px) rotateY(180deg);
+  background: linear-gradient(
+    228deg,
+    var(--logo-accent-bright) 0%,
+    var(--logo-accent) 42%,
+    #ffffff 54%,
+    var(--logo-accent-deep) 100%
+  );
+  backface-visibility: visible;
+}
+
+/* Inner extruded metallic edge slices (visible when turning edge-on) */
+.logo-slice {
+  transform: translateZ(var(--z, 0px));
+  background: linear-gradient(
+    180deg,
+    var(--logo-accent-deep) 0%,
+    var(--logo-accent) 48%,
+    var(--logo-accent-deep) 100%
+  );
+  opacity: 0.92;
+}
+
+/* Right-side subtle navigation rail */
+.section-nav {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.nav-active-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 245, 247, 0.72);
+  white-space: nowrap;
+}
+
+.nav-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.nav-dot:hover {
+  background: rgba(255, 255, 255, 0.55);
+  transform: scale(1.25);
+}
+
+.nav-dot.is-active {
+  background: var(--dot-accent, #ffffff);
+  transform: scale(1.38);
+  box-shadow: 0 0 10px var(--dot-accent, #ffffff);
+}
+
+/* Scroll cue */
+.scroll-cue {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.scroll-cue.is-hidden {
+  opacity: 0;
+}
+
+.scroll-cue-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(245, 245, 247, 0.58);
+}
+
+.scroll-cue-line {
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(to bottom, var(--logo-accent), transparent);
+  animation: cuePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes cuePulse {
+  0%, 100% { transform: scaleY(0.55); opacity: 0.4; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* Main scroll container */
+#scroll-container {
+  position: relative;
+  z-index: 10;
+}
+
+.slide {
+  position: relative;
+  min-height: 125svh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: clamp(92px, 14vh, 140px) clamp(22px, 5vw, 72px) clamp(56px, 8vh, 96px);
+}
+
+.slide-inner {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+}
+
+.slide-content {
+  position: relative;
+  z-index: 12;
+  max-width: 540px;
+  /* subtle dark readability scrim behind text on overlap */
+  text-shadow: 0 2px 24px rgba(5, 5, 7, 0.72);
+}
+
+.slide-number-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.slide-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(245, 245, 247, 0.62);
+}
+
+/* Signature badges (Compliance tick, Venture 3-2-1 countdown) */
+.compliance-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent);
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.venture-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.countdown-digit {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(8px) scale(0.8);
+}
+
+.slide-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(11px, 0.9vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.slide-title {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: clamp(44px, 5.6vw, 78px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  margin-bottom: 22px;
+}
+
+.title-line {
+  display: block;
+  overflow: visible;
+}
+
+.title-word {
+  display: inline-block;
+  white-space: pre;
+}
+
+.title-char {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+.is-accent-word,
+.is-accent-word .title-char {
+  color: var(--accent);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* Blinking code caret for Engineering */
+.code-caret {
+  display: inline-block;
+  width: 0.52em;
+  height: 0.1em;
+  background: var(--accent);
+  vertical-align: baseline;
+  margin-left: 6px;
+  box-shadow: 0 0 14px var(--accent);
+  animation: caretBlink 0.9s steps(2, start) infinite;
+}
+
+@keyframes caretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.slide-copy {
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.55;
+  color: var(--text-muted);
+  max-width: 440px;
+  margin-bottom: 30px;
+}
+
+.slide-cta-wrap {
+  display: inline-block;
+}
+
+.slide-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--cta-ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 42%, transparent),
+              0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.slide-cta:hover,
+.slide-cta:focus-visible {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 65%, transparent),
+              0 12px 30px rgba(0, 0, 0, 0.45);
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.slide-cta-arrow {
+  font-size: 16px;
+  transition: transform 0.22s ease;
+}
+
+.slide-cta:hover .slide-cta-arrow {
+  transform: translateX(3px);
+}
+
+/* Fallback / Reduced-motion still artwork column */
+.fallback-visual {
+  display: none;
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  justify-self: center;
+}
+
+body.no-webgl .fallback-visual,
+body.reduced-motion .fallback-visual {
+  display: block;
+}
+
+.fallback-visual img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 20px;
+  -webkit-mask-image: radial-gradient(ellipse 84% 86% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 86% at 50% 50%, #000 58%, transparent 100%);
+  box-shadow: 0 0 70px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+/* Reduced motion: clean simple fades, stop logo spin & caret blink */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-line,
+  .code-caret {
+    animation: none;
+  }
+}
+
+/* Mobile (390px and tablets) */
+@media (max-width: 860px) {
+  .site-header {
+    padding: 14px 18px;
+  }
+
+  .nav-active-label {
+    display: none;
+  }
+
+  .slide {
+    min-height: 118svh;
+    align-items: flex-start;
+    padding: calc(var(--logo-h) + 34px) 22px 48px;
+  }
+
+  .slide-inner {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .slide-content {
+    max-width: 100%;
+  }
+
+  .slide-title {
+    font-size: clamp(36px, 10vw, 52px);
+    margin-bottom: 14px;
+  }
+
+  .slide-copy {
+    font-size: 15px;
+    margin-bottom: 20px;
+    max-width: 92%;
+  }
+
+  .slide-cta {
+    padding: 13px 24px;
+    font-size: 14px;
+  }
+}

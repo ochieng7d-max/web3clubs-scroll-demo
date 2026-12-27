@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Web3Clubs — Interactive 3D Scroll Experience</title>
+  <meta name="description" content="Web3Clubs website redesign: continuous Three.js scroll-driven experience across Upskilling, Engineering, Marketing, Compliance, Community, DeFi School, Shanga Labs, and Venture Launchpad." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Fixed Three.js 3D Stage -->
+  <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+
+  <!-- Fixed Site Header: Top-Left 3D Y-Axis Metallic Tinted Logo + Section Rail -->
+  <header class="site-header">
+    <a href="#slide-upskilling" class="logo-link" aria-label="Web3Clubs Home">
+      <div class="logo-stage" id="logo-stage" aria-hidden="true">
+        <div class="logo-coin" id="logo-coin">
+          <div class="logo-layer logo-back"></div>
+          <div class="logo-layer logo-slice" style="--z: -2.4px"></div>
+          <div class="logo-layer logo-slice" style="--z: -1.6px"></div>
+          <div class="logo-layer logo-slice" style="--z: -0.8px"></div>
+          <div class="logo-layer logo-slice" style="--z: 0px"></div>
+          <div class="logo-layer logo-slice" style="--z: 0.8px"></div>
+          <div class="logo-layer logo-slice" style="--z: 1.6px"></div>
+          <div class="logo-layer logo-slice" style="--z: 2.4px"></div>
+          <div class="logo-layer logo-front"></div>
+        </div>
+      </div>
+    </a>
+
+    <nav class="section-nav" aria-label="Slide sections">
+      <span class="nav-active-label" id="nav-active-label">01 / 08 · Upskilling</span>
+      <div class="nav-dots" id="nav-dots"></div>
+    </nav>
+  </header>
+
+  <!-- Scroll cue on first slide -->
+  <div class="scroll-cue" id="scroll-cue" aria-hidden="true">
+    <span class="scroll-cue-text">Scroll to explore</span>
+    <span class="scroll-cue-line"></span>
+  </div>
+
+  <!-- Continuous Scroll Sections (8 Slides) -->
+  <main id="scroll-container">
+    <!-- Sections are populated cleanly by app.js from the canonical SLIDES array,
+         with a noscript fallback below. -->
+    <noscript>
+      <div class="noscript-banner">
+        Please enable JavaScript to experience the Web3Clubs interactive 3D scroll demo.
+      </div>
+    </noscript>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
