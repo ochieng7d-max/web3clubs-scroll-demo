@@ -718,3 +718,5 @@ html[data-theme="white"] .slide-cta[data-slide="school"]::before {
 @media (max-width: 860px) {
   .logo-wordmark { font-size: 19px; }
 }
+/* wordmark follows the section accent, same tint as the spinning logo */
+.logo-wordmark { color: var(--logo-accent); }
