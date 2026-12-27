@@ -1373,33 +1373,37 @@ function initThreeStage() {
   });
 
 
-  // Manual segment clock. The video stays paused for its whole life; every segment is
-  // driven by setting currentTime from the render loop at 1x speed (dt-based), so the
-  // element never reaches the 'ended' state and reverse segments are just backward seeks.
-  //   hold zone (|delta| < 0.5): move toward the midpoint, then hold there.
-  //   delta >= 0.5 (past 50% toward the next slide): move forward to duration - 0.05.
-  //   delta <= -0.5 (past 50% back toward the previous slide): move backward to 0.
-  function updateClipHalves(vid, delta, dt) {
+  // Play-once model. The video stays paused for its whole life and is driven by setting
+  // currentTime from the render loop at 1x speed (dt-based), so it never reaches 'ended'.
+  //   slide enters view: play the FULL clip once from 0 to duration - 0.05, then freeze there
+  //   (the final frame matches the start pose). Scrolling out adds no animation.
+  //   slide leaves view and comes back: play the full clip once again from the start.
+  const ENTER_AT = 0.6;  // |delta| below this counts as entered
+  const LEAVE_AT = 0.9;  // |delta| above this counts as left
+  function updateClipOnce(vid, delta, dt) {
     const v = vid.video;
     const dur = v.duration;
     if (!dur || !isFinite(dur)) return;
     if (!v.paused) v.pause();
-    const mid = dur * 0.5;
-    const endT = Math.max(mid, dur - 0.05);
-    if (vid.clock == null) vid.clock = Math.min(endT, Math.max(0, v.currentTime || 0));
+    const endT = Math.max(0, dur - 0.05);
+    const ad = Math.abs(delta);
+    if (vid.clock == null) { vid.clock = 0; vid.entered = false; vid.playing = false; }
 
-    let target;
-    if (delta >= 0.5) target = endT;
-    else if (delta <= -0.5) target = 0;
-    else target = mid;
+    if (!vid.entered && ad < ENTER_AT) {
+      vid.entered = true;
+      vid.playing = true;
+      vid.clock = 0;
+    } else if (vid.entered && ad > LEAVE_AT) {
+      vid.entered = false;
+    }
 
-    const step = Math.max(0, dt);
-    if (vid.clock < target) vid.clock = Math.min(target, vid.clock + step);
-    else if (vid.clock > target) vid.clock = Math.max(target, vid.clock - step);
-    vid.clock = Math.min(endT, Math.max(0, vid.clock));
+    if (vid.playing) {
+      vid.clock = Math.min(endT, vid.clock + Math.max(0, dt));
+      if (vid.clock >= endT) vid.playing = false;
+    }
 
-    // Never overlap seeks: if one is still pending, skip this frame; the clock keeps
-    // advancing and the next free frame seeks straight to the latest clock value.
+    // Never overlap seeks: if one is still pending, skip this frame; the next free frame
+    // seeks straight to the latest clock value.
     if (v.seeking) return;
     if (Math.abs(v.currentTime - vid.clock) > 0.004) {
       try { v.currentTime = vid.clock; } catch (e) {}
@@ -1496,7 +1500,7 @@ function initThreeStage() {
         // Keep the segment clock running while off screen so a clip that left mid-segment
         // finishes its OUT (or reverse) and is at the right pose when it comes back.
         const hv = sectionVideos[idx];
-        if (hv && hv.video && hv.ready && !prefersReducedMotion) updateClipHalves(hv, delta, dt);
+        if (hv && hv.video && hv.ready && !prefersReducedMotion) updateClipOnce(hv, delta, dt);
         return;
       }
 
@@ -1541,7 +1545,7 @@ function initThreeStage() {
             st.mat.uniforms.uUseMask.value = 0;
           }
         } else {
-          updateClipHalves(vid, delta, dt);
+          updateClipOnce(vid, delta, dt);
         }
       }
     });
