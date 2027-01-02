@@ -1359,7 +1359,7 @@ function initThreeStage() {
     v.preload = lazy ? 'none' : 'auto';
     v.disablePictureInPicture = true;
     v.poster = BASE + 'media/clips/' + (mob ? 'white_' + name + '-flat-mobile-poster.webp' : 'white_' + name + '-flat-poster.webp') + (name === 'upskilling' ? '?v=flat-up2' : '');
-    const src = BASE + 'media/clips/' + (mob ? 'white_' + name + '-flat-mobile.mp4' : 'white_' + name + '-flat.mp4') + (name === 'school' ? '?v=flat1' : (name === 'upskilling' ? '?v=flat-up2' : (name === 'community' ? '?v=flat-comm2' : '?v=flateng1')));
+    const src = BASE + 'media/clips/' + (mob ? 'white_' + name + '-flat-mobile.mp4' : 'white_' + name + '-flat.mp4') + (name === 'school' ? '?v=flat1' : (name === 'upskilling' ? '?v=flat-up2' : (name === 'community' ? '?v=flat-comm2' : '?v=flateng2')));
     // Above the canvas (z 1), below the slide content (scroll container z 10) and header (z 30).
     // Earlier slides stack above later ones, so a leaving slide stays solid over the next one
     // (which has an opaque baked background) until it has faded, as in the live scene.
