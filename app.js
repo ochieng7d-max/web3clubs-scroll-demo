@@ -95,6 +95,14 @@ const SLIDES = [
 // ============================================================================
 const THEME = document.documentElement.dataset.theme === 'white' ? 'white' : 'dark';
 const IS_WHITE = THEME === 'white';
+// A/B diagnostics (DeFi School only): ?play=native plays the clip as a normal video instead of
+// the default seek-driven playback; ?noclip=1 shows the DeFi poster still only; ?lite=1 hides
+// particles, accent lights and rings and forces DPR 1; ?fps=1 shows a small stats overlay.
+const QS = new URLSearchParams(window.location.search);
+const PLAY_NATIVE = QS.get('play') === 'native';
+const NO_CLIP = QS.get('noclip') === '1';
+const LITE = QS.get('lite') === '1';
+const SHOW_FPS = QS.get('fps') === '1';
 const BASE = document.documentElement.dataset.base || './';
 const assetUrl = (p) => BASE + String(p).replace(/^\.\//, '');
 
@@ -182,6 +190,14 @@ function clipFor(slide) {
   const mob = THEME + '_' + slide.id + '-mobile.mp4';
   // DeFi School clips were re-encoded smaller; the tag busts cached copies of the old files.
   const tag = slide.id === 'school' ? '?v=defiopt1' : '';
+  if (IS_WHITE && slide.id === 'school') {
+    // Isolation test: no clip at all, so the poster still is shown.
+    if (NO_CLIP) return null;
+    // Native playback uses normal-GOP encodes (the seek-mode files are all-intra).
+    if (PLAY_NATIVE) {
+      return BASE + 'media/clips/' + (isMobile() ? 'white_school-native-mobile.mp4' : 'white_school-native.mp4') + '?v=ab1';
+    }
+  }
   if (isMobile() && CLIP_MANIFEST.includes(mob)) return BASE + 'media/clips/' + mob + tag;
   if (CLIP_MANIFEST.includes(desk)) return BASE + 'media/clips/' + desk + tag;
   return null;
@@ -559,7 +575,7 @@ function initThreeStage() {
   }
 
   const maxDpr = 1.5;
-  let currentDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+  let currentDpr = LITE ? 1 : Math.min(window.devicePixelRatio || 1, maxDpr);
   renderer.setPixelRatio(currentDpr);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(IS_WHITE ? 0xf7f7f5 : 0x050507, 1);
@@ -745,6 +761,10 @@ function initThreeStage() {
       video.crossOrigin = 'anonymous';
       videoEntry.video = video;
       videoEntry.src = videoSrc;
+      if (SHOW_FPS && slide.id === 'school' && 'requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+        const countFrame = () => { presentedFrames++; video.requestVideoFrameCallback(countFrame); };
+        video.requestVideoFrameCallback(countFrame);
+      }
       videoEntry.loaded = false;
 
       const vTex = new THREE.VideoTexture(video);
@@ -1274,6 +1294,7 @@ function initThreeStage() {
   });
   const ambientParticles = new THREE.Points(pGeo, pMat);
   scene.add(ambientParticles);
+  if (LITE) ambientParticles.visible = false;
 
   // Pointer & Device Tilt parallax
   const targetMouse = new THREE.Vector2(0, 0);
@@ -1294,7 +1315,7 @@ function initThreeStage() {
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
-    currentDpr = Math.min(window.devicePixelRatio || 1, lowTier ? 1.0 : maxDpr);
+    currentDpr = (LITE || lowTier) ? 1.0 : Math.min(window.devicePixelRatio || 1, maxDpr);
     renderer.setPixelRatio(currentDpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
 
@@ -1314,6 +1335,60 @@ function initThreeStage() {
   //   slide leaves view and comes back: play the full clip once again from the start.
   const ENTER_AT = 0.6;  // |delta| below this counts as entered
   const LEAVE_AT = 0.9;  // |delta| above this counts as left
+  const SCHOOL_IDX = SLIDES.findIndex((x) => x.id === 'school');
+  const useNative = (vid) => PLAY_NATIVE && IS_WHITE && vid.idx === SCHOOL_IDX;
+  // Native playback for DeFi: the video plays by itself at 1x and is paused just before the
+  // end (mediaTime >= duration - 0.05) so it never reaches 'ended' and holds the final frame.
+  // Same enter/leave thresholds as seek mode; re-entry replays from 0.
+  let presentedFrames = 0; // frames presented by the DeFi clip (for the ?fps=1 overlay)
+  function nativeStop(vid) {
+    const v = vid.video;
+    vid.nPlaying = false;
+    v.pause();
+  }
+  function nativeWatch(vid, gen) {
+    const v = vid.video;
+    const check = (mediaTime) => {
+      if (gen !== vid.nGen || !vid.nPlaying) return false;
+      if (mediaTime >= Math.max(0, v.duration - 0.05)) { nativeStop(vid); return false; }
+      return true;
+    };
+    if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+      const cb = (now, meta) => { if (check(meta.mediaTime)) v.requestVideoFrameCallback(cb); };
+      v.requestVideoFrameCallback(cb);
+    } else {
+      const onTime = () => {
+        if (!check(v.currentTime)) v.removeEventListener('timeupdate', onTime);
+      };
+      v.addEventListener('timeupdate', onTime);
+    }
+  }
+  function updateClipNative(vid, delta) {
+    const v = vid.video;
+    const dur = v.duration;
+    if (!dur || !isFinite(dur)) return;
+    if (vid.nEntered == null) { vid.nEntered = false; vid.nPlaying = false; vid.nGen = 0; }
+    const ad = Math.abs(delta);
+    if (!vid.nEntered && ad < ENTER_AT) {
+      vid.nEntered = true;
+      vid.nPlaying = true;
+      vid.nGen++;
+      try { v.currentTime = 0; } catch (e) {}
+      v.playbackRate = 1;
+      const pr = v.play();
+      if (pr && pr.catch) pr.catch(() => {});
+      nativeWatch(vid, vid.nGen);
+    } else if (vid.nEntered && ad > LEAVE_AT) {
+      vid.nEntered = false;
+    }
+    // Safety net in case a frame callback is missed: never let it run into 'ended'.
+    if (vid.nPlaying && (v.ended || v.currentTime >= Math.max(0, dur - 0.05))) nativeStop(vid);
+  }
+  function updateClip(vid, delta, dt) {
+    if (useNative(vid)) updateClipNative(vid, delta);
+    else updateClipOnce(vid, delta, dt);
+  }
+
   function updateClipOnce(vid, delta, dt) {
     const v = vid.video;
     const dur = v.duration;
@@ -1367,6 +1442,7 @@ function initThreeStage() {
     sectionVideos.forEach((v) => {
       if (!v.video) return;
       if (isHidden) v.video.pause();
+      else if (v.nPlaying) { const pr = v.video.play(); if (pr && pr.catch) pr.catch(() => {}); }
       else v.video.pause();
     });
   });
@@ -1380,8 +1456,45 @@ function initThreeStage() {
   let lastTime = performance.now();
   const tempColor = new THREE.Color();
 
+  // ?fps=1 overlay: render FPS, DeFi video frames presented per second, worst frame time in
+  // the last second (ms) and the current DPR.
+  let fpsEl = null;
+  if (SHOW_FPS) {
+    fpsEl = document.createElement('div');
+    fpsEl.id = 'fps-overlay';
+    fpsEl.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;padding:6px 8px;' +
+      'font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;color:#fff;' +
+      'background:rgba(0,0,0,0.72);border-radius:6px;pointer-events:none;';
+    document.body.appendChild(fpsEl);
+  }
+  const fpsMode = (NO_CLIP && IS_WHITE ? 'noclip' : (PLAY_NATIVE && IS_WHITE ? 'native' : 'seek')) + (LITE ? '+lite' : '');
+  let ovStart = performance.now();
+  let ovFrames = 0;
+  let ovWorst = 0;
+  let ovPrev = performance.now();
+  let ovPresented = 0;
+  if (SHOW_FPS) fpsEl.textContent = fpsMode + '\nmeasuring...';
+
   function animate(now) {
     requestAnimationFrame(animate);
+    if (SHOW_FPS) {
+      ovFrames++;
+      ovWorst = Math.max(ovWorst, now - ovPrev);
+      ovPrev = now;
+      if (now - ovStart >= 1000) {
+        const secs = (now - ovStart) / 1000;
+        const rfps = ovFrames / secs;
+        const vfps = (presentedFrames - ovPresented) / secs;
+        fpsEl.textContent = fpsMode +
+          '\nrender ' + rfps.toFixed(0) + ' fps' +
+          '\nvideo ' + vfps.toFixed(0) + ' fps' +
+          '\nworst ' + ovWorst.toFixed(1) + ' ms' +
+          '\ndpr ' + renderer.getPixelRatio().toFixed(2);
+        ovStart = now; ovFrames = 0; ovWorst = 0; ovPresented = presentedFrames;
+      }
+    } else {
+      ovPrev = now;
+    }
     if (isHidden) {
       lastTime = now;
       return;
@@ -1412,7 +1525,7 @@ function initThreeStage() {
           pGeo.setDrawRange(0, Math.floor(maxParticles * 0.55));
           if (upskillingRing) upskillingRing.visible = false;
           if (upskillingInnerRing) upskillingInnerRing.visible = false;
-          currentDpr = Math.min(currentDpr, 1.0);
+          currentDpr = 1.0;
           renderer.setPixelRatio(currentDpr);
         }
       } else {
@@ -1451,7 +1564,7 @@ function initThreeStage() {
         // Keep the segment clock running while off screen so a clip that left mid-segment
         // finishes its OUT (or reverse) and is at the right pose when it comes back.
         const hv = sectionVideos[idx];
-        if (hv && hv.video && hv.ready && !prefersReducedMotion) updateClipOnce(hv, delta, dt);
+        if (hv && hv.video && hv.ready && !prefersReducedMotion) updateClip(hv, delta, dt);
         return;
       }
 
@@ -1496,12 +1609,13 @@ function initThreeStage() {
             st.mat.uniforms.uUseMask.value = 0;
           }
         } else {
-          updateClipOnce(vid, delta, dt);
+          updateClip(vid, delta, dt);
         }
       }
     });
 
     // 7. Upskilling spinning particle ring
+    if (LITE && upskillingRing) upskillingRing.visible = false;
     if (upskillingRing && upskillingRing.visible) {
       // Outer particle ring drifts slowly anti-clockwise
       upskillingRing.rotation.y = elapsed * 0.16;
@@ -1519,7 +1633,7 @@ function initThreeStage() {
     // 7b. Per-section accent lights (only while their section is on screen; skipped on low tier)
     sectionLights.forEach((L, idx) => {
       if (!L) return;
-      const vis = !lowTier && Math.abs(p - idx) < 1.2;
+      const vis = !LITE && !lowTier && Math.abs(p - idx) < 1.2;
       L.setVisible(vis);
       if (vis && L.update && !prefersReducedMotion) L.update(elapsed, dt);
     });
