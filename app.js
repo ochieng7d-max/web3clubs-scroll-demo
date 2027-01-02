@@ -574,7 +574,8 @@ function initThreeStage() {
     return;
   }
 
-  const maxDpr = 1.5;
+  // Phones render at DPR 1.0 (was capped at 1.5); desktop stays capped at 1.5.
+  const maxDpr = isMobile() ? 1.0 : 1.5;
   let currentDpr = LITE ? 1 : Math.min(window.devicePixelRatio || 1, maxDpr);
   renderer.setPixelRatio(currentDpr);
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1475,26 +1476,29 @@ function initThreeStage() {
   let ovPresented = 0;
   if (SHOW_FPS) fpsEl.textContent = fpsMode + '\nmeasuring...';
 
+  let lastRendered = 0;
+  function updateOverlay(now) {
+    ovWorst = Math.max(ovWorst, now - ovPrev);
+    ovPrev = now;
+    if (now - ovStart >= 1000) {
+      const secs = (now - ovStart) / 1000;
+      const rfps = (renderedFrames - lastRendered) / secs;
+      const vfps = (presentedFrames - ovPresented) / secs;
+      const idle = rfps === 0;
+      fpsEl.textContent = fpsMode +
+        '\nrender ' + rfps.toFixed(0) + ' fps' +
+        '\nvideo ' + vfps.toFixed(0) + ' fps' +
+        '\nworst ' + (idle ? '-' : ovWorst.toFixed(1) + ' ms') +
+        '\ndpr ' + renderer.getPixelRatio().toFixed(2) +
+        (idle ? '\nidle (paused)' : '');
+      ovStart = now; ovWorst = 0; ovPresented = presentedFrames;
+      lastRendered = renderedFrames;
+    }
+  }
+
   function animate(now) {
     requestAnimationFrame(animate);
-    if (SHOW_FPS) {
-      ovFrames++;
-      ovWorst = Math.max(ovWorst, now - ovPrev);
-      ovPrev = now;
-      if (now - ovStart >= 1000) {
-        const secs = (now - ovStart) / 1000;
-        const rfps = ovFrames / secs;
-        const vfps = (presentedFrames - ovPresented) / secs;
-        fpsEl.textContent = fpsMode +
-          '\nrender ' + rfps.toFixed(0) + ' fps' +
-          '\nvideo ' + vfps.toFixed(0) + ' fps' +
-          '\nworst ' + ovWorst.toFixed(1) + ' ms' +
-          '\ndpr ' + renderer.getPixelRatio().toFixed(2);
-        ovStart = now; ovFrames = 0; ovWorst = 0; ovPresented = presentedFrames;
-      }
-    } else {
-      ovPrev = now;
-    }
+    if (SHOW_FPS) updateOverlay(now);
     if (isHidden) {
       lastTime = now;
       return;
@@ -1510,6 +1514,12 @@ function initThreeStage() {
       logoState.idleAngle += dt * (360 / 14);
       const totalAngle = logoState.idleAngle + logoState.spinOffset;
       logoCoinEl.style.transform = `translate3d(0, 0, 0) rotateY(${totalAngle.toFixed(3)}deg)`;
+    }
+
+    if (isIdle(now)) {
+      lastTime = now;
+      if (SHOW_FPS) updateOverlay(now);
+      return;
     }
 
     // 2. Adaptive FPS check
@@ -1558,7 +1568,11 @@ function initThreeStage() {
     stageGroups.forEach((st, idx) => {
       const delta = p - idx; // 0 when centered on this section; -1 approaching; +1 leaving
       const absD = Math.abs(delta);
-      const visible = absD < 1.35;
+      // Skip hidden slides entirely. Every visible part of a slide has faded to 0 well before
+      // |delta| = 1.05 (character/glow by 0.92, leaving character by 0.62), except accent lights,
+      // which stay on until 1.2 but sit behind the camera once a slide has passed it, so the
+      // fades look the same as with the old 1.35 cut-off.
+      const visible = absD <= 1.05;
       st.group.visible = visible;
       if (!visible) {
         // Keep the segment clock running while off screen so a clip that left mid-segment
@@ -1657,6 +1671,38 @@ function initThreeStage() {
     }
 
     renderer.render(scene, camera);
+    renderedFrames++;
+  }
+
+  // Pause rendering when idle: if scroll, pointer/orientation and resize have been still for
+  // ~1.5 s and no clip is playing or still loading, skip the scene updates and renderer.render.
+  // The rAF loop keeps running cheaply (and keeps the logo spin going, which is driven here),
+  // and rendering resumes on the next frame after any scroll, pointer, resize or visibility change.
+  const IDLE_MS = 1500;
+  let renderedFrames = 0;
+  let lastActive = performance.now();
+  let lastProgress = scrollState.progress;
+  const wake = () => { lastActive = performance.now(); };
+  ['scroll', 'wheel', 'touchstart', 'touchmove', 'pointerdown', 'pointermove', 'keydown', 'resize', 'orientationchange']
+    .forEach((ev) => window.addEventListener(ev, wake, { passive: true }));
+  let lastGamma = null, lastBeta = null;
+  window.addEventListener('deviceorientation', (e) => {
+    if (e.gamma == null || e.beta == null) return;
+    if (lastGamma == null || Math.abs(e.gamma - lastGamma) > 0.4 || Math.abs(e.beta - lastBeta) > 0.4) {
+      lastGamma = e.gamma; lastBeta = e.beta; wake();
+    }
+  }, { passive: true });
+  document.addEventListener('visibilitychange', wake);
+  function clipsBusy() {
+    return sectionVideos.some((ve) => ve && ve.video && ve.loaded && !ve.failed &&
+      (!ve.ready || ve.playing || ve.nPlaying));
+  }
+  function isIdle(now) {
+    if (scrollState.progress !== lastProgress) { lastProgress = scrollState.progress; lastActive = now; }
+    // Parallax still easing toward the pointer counts as motion.
+    if (Math.abs(smoothMouse.x - targetMouse.x) > 0.001 || Math.abs(smoothMouse.y - targetMouse.y) > 0.001) lastActive = now;
+    if (activeSpinTween && activeSpinTween.isActive()) lastActive = now;
+    return now - lastActive > IDLE_MS && !clipsBusy();
   }
 
   requestAnimationFrame(animate);
