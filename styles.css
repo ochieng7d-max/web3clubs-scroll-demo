@@ -743,7 +743,15 @@ html[data-theme="white"] .site-header {
   background-color: rgba(247, 247, 245, 0);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0);
 }
+/* White theme uses the same near-black frosted bar as the reference (owner, Jan 2),
+   so the header text flips to light while the bar is showing. */
 html[data-theme="white"] .site-header.is-scrolled {
-  background-color: rgba(247, 247, 245, 0.85);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+  background-color: rgba(10, 10, 12, 0.9);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
 }
+html[data-theme="white"] .site-header .nav-active-label,
+html[data-theme="white"] .site-header .nav-dot { transition: color 500ms ease, background 500ms ease; }
+html[data-theme="white"] .site-header.is-scrolled .nav-active-label { color: rgba(255, 255, 255, 0.72); }
+html[data-theme="white"] .site-header.is-scrolled .nav-dot { background: rgba(255, 255, 255, 0.25); }
+html[data-theme="white"] .site-header.is-scrolled .nav-dot:hover { background: rgba(255, 255, 255, 0.5); }
+html[data-theme="white"] .site-header.is-scrolled .nav-dot.is-active { background: var(--dot-accent, #ffffff); }
