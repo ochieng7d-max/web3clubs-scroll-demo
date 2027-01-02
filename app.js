@@ -103,7 +103,7 @@ const PLAY_NATIVE = QS.get('play') === 'native';
 const NO_CLIP = QS.get('noclip') === '1';
 const LITE = QS.get('lite') === '1';
 const SHOW_FPS = QS.get('fps') === '1';
-// ?flat=1 (white theme): DeFi School is a pre-rendered (baked) flat video played by a plain
+// ?flat=1 (white theme): DeFi School and Engineering are pre-rendered (baked) flat videos played by plain
 // HTML <video> above the canvas instead of the packed clip + WebGL composite. Other slides unchanged.
 const FLAT = QS.get('flat') === '1';
 const BASE = document.documentElement.dataset.base || './';
@@ -193,6 +193,7 @@ function clipFor(slide) {
   const mob = THEME + '_' + slide.id + '-mobile.mp4';
   // DeFi School clips were re-encoded smaller; the tag busts cached copies of the old files.
   const tag = slide.id === 'school' ? '?v=defiopt1' : '';
+  if (IS_WHITE && FLAT && slide.id === 'engineering') return null;
   if (IS_WHITE && slide.id === 'school') {
     // Isolation test: no clip at all, so the poster still is shown.
     if (NO_CLIP || FLAT) return null;
@@ -1341,40 +1342,51 @@ function initThreeStage() {
   const LEAVE_AT = 0.9;  // |delta| above this counts as left
   const SCHOOL_IDX = SLIDES.findIndex((x) => x.id === 'school');
   const FLAT_ON = FLAT && IS_WHITE;
-  let flat = null;
-  if (FLAT_ON) {
+  const ENGINEERING_IDX = SLIDES.findIndex((x) => x.id === 'engineering');
+  // One plain <video> per baked slide (DeFi School, Engineering).
+  const flats = [];
+  function makeFlat(idx, name, lazy) {
     const mob = isMobile();
     const v = document.createElement('video');
-    v.id = 'flat-school';
+    v.id = 'flat-' + name;
     v.muted = true; v.defaultMuted = true;
     v.playsInline = true;
     v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
     v.setAttribute('muted', '');
     v.loop = false;
-    v.preload = 'auto';
+    v.preload = lazy ? 'none' : 'auto';
     v.disablePictureInPicture = true;
-    v.poster = BASE + 'media/clips/' + (mob ? 'white_school-flat-mobile-poster.webp' : 'white_school-flat-poster.webp');
-    v.src = BASE + 'media/clips/' + (mob ? 'white_school-flat-mobile.mp4' : 'white_school-flat.mp4') + '?v=flat1';
+    v.poster = BASE + 'media/clips/' + (mob ? 'white_' + name + '-flat-mobile-poster.webp' : 'white_' + name + '-flat-poster.webp');
+    const src = BASE + 'media/clips/' + (mob ? 'white_' + name + '-flat-mobile.mp4' : 'white_' + name + '-flat.mp4') + (name === 'school' ? '?v=flat1' : '?v=flateng1');
     // Above the canvas (z 1), below the slide content (scroll container z 10) and header (z 30).
-    v.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;object-fit:fill;z-index:2;' +
-      'pointer-events:none;opacity:1;transform-origin:50% 50%;will-change:transform,opacity;background:transparent;';
+    // Earlier slides stack above later ones, so a leaving slide stays solid over the next one
+    // (which has an opaque baked background) until it has faded, as in the live scene.
+    v.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;object-fit:fill;z-index:' + (6 - idx) + ';' +
+      'pointer-events:none;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;background:transparent;';
     canvas.insertAdjacentElement('afterend', v);
-    flat = { video: v, entered: null, playing: false, gen: 0, ended: false };
+    const f = { idx, video: v, src, loaded: false, entered: null, playing: false, gen: 0 };
+    if (!lazy) { f.loaded = true; v.src = src; v.load(); }
     if (SHOW_FPS && 'requestVideoFrameCallback' in HTMLVideoElement.prototype) {
       const countFrame = () => { presentedFrames++; v.requestVideoFrameCallback(countFrame); };
       v.requestVideoFrameCallback(countFrame);
     }
-    v.load();
+    flats.push(f);
+    return f;
   }
-  function flatStop() {
-    flat.playing = false;
-    flat.video.pause();
+  if (FLAT_ON) {
+    makeFlat(SCHOOL_IDX, 'school', false);
+    makeFlat(ENGINEERING_IDX, 'engineering', true);
   }
-  function flatWatch(gen) {
-    const v = flat.video;
+  const flat = flats.length ? flats[0] : null;
+  function flatStop(f) {
+    f.playing = false;
+    f.video.pause();
+  }
+  function flatWatch(f, gen) {
+    const v = f.video;
     const check = (mediaTime) => {
-      if (gen !== flat.gen || !flat.playing) return false;
-      if (mediaTime >= Math.max(0, v.duration - 0.05)) { flatStop(); return false; }
+      if (gen !== f.gen || !f.playing) return false;
+      if (mediaTime >= Math.max(0, v.duration - 0.05)) { flatStop(f); return false; }
       return true;
     };
     if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
@@ -1387,25 +1399,27 @@ function initThreeStage() {
   }
   // Same play-once model as the WebGL clip: enter (|delta| < 0.6) plays from 0, pause at
   // duration - 0.05 and hold the last frame, leaving (|delta| > 0.9) arms a replay on re-entry.
-  function updateFlat(p) {
-    const v = flat.video;
-    const delta = p - SCHOOL_IDX;
+  function updateFlat(f, p) {
+    const v = f.video;
+    // Lazy: fetch the Engineering bake once the visitor is past the middle of DeFi School.
+    if (!f.loaded && p >= f.idx - 1.5) { f.loaded = true; v.preload = 'auto'; v.src = f.src; v.load(); }
+    const delta = p - f.idx;
     const ad = Math.abs(delta);
     const dur = v.duration;
-    if (flat.entered == null) { flat.entered = false; }
-    if (dur && isFinite(dur)) {
-      if (!flat.entered && ad < ENTER_AT) {
-        flat.entered = true;
-        flat.playing = true;
-        flat.gen++;
+    if (f.entered == null) { f.entered = false; }
+    if (f.loaded && dur && isFinite(dur)) {
+      if (!f.entered && ad < ENTER_AT) {
+        f.entered = true;
+        f.playing = true;
+        f.gen++;
         try { v.currentTime = 0; } catch (e) {}
         const pr = v.play();
         if (pr && pr.catch) pr.catch(() => {});
-        flatWatch(flat.gen);
-      } else if (flat.entered && ad > LEAVE_AT) {
-        flat.entered = false;
+        flatWatch(f, f.gen);
+      } else if (f.entered && ad > LEAVE_AT) {
+        f.entered = false;
       }
-      if (flat.playing && (v.ended || v.currentTime >= Math.max(0, dur - 0.05))) flatStop();
+      if (f.playing && (v.ended || v.currentTime >= Math.max(0, dur - 0.05))) flatStop(f);
     }
     // Fade like the live DeFi character: solid while leaving until delta 0.5, gone by 0.62.
     const opacity = THREE.MathUtils.clamp(1.0 - Math.pow(ad / 0.92, 1.75), 0, 1);
@@ -1523,7 +1537,7 @@ function initThreeStage() {
   let isHidden = document.hidden;
   document.addEventListener('visibilitychange', () => {
     isHidden = document.hidden;
-    if (flat) { if (isHidden) flat.video.pause(); else if (flat.playing) { const pr = flat.video.play(); if (pr && pr.catch) pr.catch(() => {}); } }
+    flats.forEach((f) => { if (isHidden) f.video.pause(); else if (f.playing) { const pr = f.video.play(); if (pr && pr.catch) pr.catch(() => {}); } });
     sectionVideos.forEach((v) => {
       if (!v.video) return;
       if (isHidden) v.video.pause();
@@ -1633,7 +1647,7 @@ function initThreeStage() {
 
     const p = scrollState.progress;
     updateClipLoading(p);
-    if (flat) updateFlat(p);
+    flats.forEach((f) => updateFlat(f, p));
 
     // 4. Camera glides along the 8-section rail
     const camZ = 8.4 - p * STEP_Z;
@@ -1658,7 +1672,7 @@ function initThreeStage() {
       // which stay on until 1.2 but sit behind the camera once a slide has passed it, so the
       // fades look the same as with the old 1.35 cut-off.
       const visible = absD <= 1.05;
-      st.group.visible = visible && !(flat && idx === SCHOOL_IDX);
+      st.group.visible = visible && !flats.some((f) => f.idx === idx);
       if (!visible) {
         // Keep the segment clock running while off screen so a clip that left mid-segment
         // finishes its OUT (or reverse) and is at the right pose when it comes back.
