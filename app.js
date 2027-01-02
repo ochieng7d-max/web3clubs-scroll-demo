@@ -103,7 +103,7 @@ const PLAY_NATIVE = QS.get('play') === 'native';
 const NO_CLIP = QS.get('noclip') === '1';
 const LITE = QS.get('lite') === '1';
 const SHOW_FPS = QS.get('fps') === '1';
-// ?flat=1 (white theme): DeFi School, Upskilling (skill tree) and Engineering are pre-rendered (baked) flat videos played by plain
+// ?flat=1 (white theme): DeFi School, Upskilling (skill tree), Engineering and Community are pre-rendered (baked) flat videos played by plain
 // HTML <video> above the canvas instead of the packed clip + WebGL composite. Other slides unchanged.
 const FLAT = QS.get('flat') === '1';
 const BASE = document.documentElement.dataset.base || './';
@@ -193,7 +193,7 @@ function clipFor(slide) {
   const mob = THEME + '_' + slide.id + '-mobile.mp4';
   // DeFi School clips were re-encoded smaller; the tag busts cached copies of the old files.
   const tag = slide.id === 'school' ? '?v=defiopt1' : '';
-  if (IS_WHITE && FLAT && slide.id === 'engineering') return null;
+  if (IS_WHITE && FLAT && (slide.id === 'engineering' || slide.id === 'community')) return null;
   // Flat mode: Upskilling is the baked skill-tree video, so its old staircase clip is not loaded.
   if (IS_WHITE && FLAT && slide.id === 'upskilling') return null;
   if (IS_WHITE && slide.id === 'school') {
@@ -1379,6 +1379,7 @@ function initThreeStage() {
     makeFlat(SCHOOL_IDX, 'school', false);
     makeFlat(ENGINEERING_IDX, 'engineering', true);
     makeFlat(SLIDES.findIndex((x) => x.id === 'upskilling'), 'upskilling', true);
+    makeFlat(SLIDES.findIndex((x) => x.id === 'community'), 'community', true);
   }
   const flat = flats.length ? flats[0] : null;
   function flatStop(f) {
