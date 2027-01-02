@@ -74,14 +74,16 @@ body.reduced-motion #webgl-canvas {
 
 /* 3D Y-Axis Metallic Coin Logo */
 .logo-stage {
-  height: var(--logo-h);
+  /* Jan 2: spinning logo at 70% of its size. Only the logo shrinks; --logo-h is
+     left alone because mobile slide padding uses it. */
+  height: calc(var(--logo-h) * 0.7);
   aspect-ratio: 185 / 230;
-  perspective: 520px;
+  perspective: 364px;
   perspective-origin: 50% 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 0 14px var(--logo-glow));
+  filter: drop-shadow(0 0 10px var(--logo-glow));
 }
 
 .logo-coin {
@@ -109,7 +111,7 @@ body.reduced-motion #webgl-canvas {
 
 /* Front & back metallic specular faces */
 .logo-front {
-  transform: translateZ(3.1px);
+  transform: translateZ(2.2px);
   background: linear-gradient(
     132deg,
     var(--logo-accent-bright) 0%,
@@ -124,7 +126,7 @@ body.reduced-motion #webgl-canvas {
 }
 
 .logo-back {
-  transform: translateZ(-3.1px) rotateY(180deg);
+  transform: translateZ(-2.2px) rotateY(180deg);
   background: linear-gradient(
     228deg,
     var(--logo-accent-bright) 0%,
@@ -734,10 +736,10 @@ html[data-theme="white"] .slide-cta[data-slide="school"]::before {
               backdrop-filter 500ms ease, -webkit-backdrop-filter 500ms ease;
 }
 .site-header.is-scrolled {
-  background-color: rgba(10, 10, 12, 0.9);
+  background-color: rgba(10, 10, 12, 0.7);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 html[data-theme="white"] .site-header {
   background-color: rgba(247, 247, 245, 0);
@@ -746,7 +748,7 @@ html[data-theme="white"] .site-header {
 /* White theme uses the same near-black frosted bar as the reference (owner, Jan 2),
    so the header text flips to light while the bar is showing. */
 html[data-theme="white"] .site-header.is-scrolled {
-  background-color: rgba(10, 10, 12, 0.9);
+  background-color: rgba(10, 10, 12, 0.7);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 html[data-theme="white"] .site-header .nav-active-label,
