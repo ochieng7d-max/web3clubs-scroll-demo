@@ -1547,3 +1547,20 @@ function initThreeStage() {
 
   requestAnimationFrame(animate);
 }
+
+// Frosted top menu bar: transparent at the very top, frosted once scrolled past ~24px.
+(() => {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const FROST_AT = 24;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    header.classList.toggle('is-scrolled', (window.scrollY || window.pageYOffset || 0) > FROST_AT);
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener('pageshow', update);
+  update();
+})();
