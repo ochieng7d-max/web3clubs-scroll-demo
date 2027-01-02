@@ -180,8 +180,10 @@ async function loadClipManifest() {
 function clipFor(slide) {
   const desk = THEME + '_' + slide.id + '.mp4';
   const mob = THEME + '_' + slide.id + '-mobile.mp4';
-  if (isMobile() && CLIP_MANIFEST.includes(mob)) return BASE + 'media/clips/' + mob;
-  if (CLIP_MANIFEST.includes(desk)) return BASE + 'media/clips/' + desk;
+  // DeFi School clips were re-encoded smaller; the tag busts cached copies of the old files.
+  const tag = slide.id === 'school' ? '?v=defiopt1' : '';
+  if (isMobile() && CLIP_MANIFEST.includes(mob)) return BASE + 'media/clips/' + mob + tag;
+  if (CLIP_MANIFEST.includes(desk)) return BASE + 'media/clips/' + desk + tag;
   return null;
 }
 
@@ -732,15 +734,18 @@ function initThreeStage() {
     sectionVideos.push(videoEntry);
     if (videoSrc) {
       const video = document.createElement('video');
-      video.src = videoSrc;
+      // Lazy loading: no src yet. Only the current slide's clip and the next slide's clip
+      // get a src (see updateClipLoading); the poster still shows until the clip decodes.
       video.muted = true;
       video.loop = false;
       video.playsInline = true;
       video.setAttribute('playsinline', '');
       video.setAttribute('muted', '');
-      video.preload = 'auto';
+      video.preload = 'none';
       video.crossOrigin = 'anonymous';
       videoEntry.video = video;
+      videoEntry.src = videoSrc;
+      videoEntry.loaded = false;
 
       const vTex = new THREE.VideoTexture(video);
       vTex.colorSpace = THREE.SRGBColorSpace;
@@ -1339,6 +1344,22 @@ function initThreeStage() {
     }
   }
 
+  // Lazy clip loading: fetch only the current slide and the next slide. Once a clip has a
+  // src it keeps it, so scrolling back never re-downloads.
+  function updateClipLoading(p) {
+    const cur = Math.round(Math.max(0, Math.min(SLIDES.length - 1, p)));
+    sectionVideos.forEach((ve, i) => {
+      if (!ve.video || !ve.src || ve.loaded) return;
+      if (i === cur || i === cur + 1) {
+        ve.loaded = true;
+        ve.video.preload = 'auto';
+        ve.video.src = ve.src;
+        ve.video.load();
+      }
+    });
+  }
+  updateClipLoading(scrollState.progress || 0);
+
   // Pause rendering & video when tab hidden
   let isHidden = document.hidden;
   document.addEventListener('visibilitychange', () => {
@@ -1404,6 +1425,7 @@ function initThreeStage() {
     smoothMouse.y += (targetMouse.y - smoothMouse.y) * Math.min(1, dt * 6);
 
     const p = scrollState.progress;
+    updateClipLoading(p);
 
     // 4. Camera glides along the 8-section rail
     const camZ = 8.4 - p * STEP_Z;
