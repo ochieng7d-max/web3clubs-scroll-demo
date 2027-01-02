@@ -103,6 +103,9 @@ const PLAY_NATIVE = QS.get('play') === 'native';
 const NO_CLIP = QS.get('noclip') === '1';
 const LITE = QS.get('lite') === '1';
 const SHOW_FPS = QS.get('fps') === '1';
+// ?flat=1 (white theme): DeFi School is a pre-rendered (baked) flat video played by a plain
+// HTML <video> above the canvas instead of the packed clip + WebGL composite. Other slides unchanged.
+const FLAT = QS.get('flat') === '1';
 const BASE = document.documentElement.dataset.base || './';
 const assetUrl = (p) => BASE + String(p).replace(/^\.\//, '');
 
@@ -192,7 +195,7 @@ function clipFor(slide) {
   const tag = slide.id === 'school' ? '?v=defiopt1' : '';
   if (IS_WHITE && slide.id === 'school') {
     // Isolation test: no clip at all, so the poster still is shown.
-    if (NO_CLIP) return null;
+    if (NO_CLIP || FLAT) return null;
     // Native playback uses normal-GOP encodes (the seek-mode files are all-intra).
     if (PLAY_NATIVE) {
       return BASE + 'media/clips/' + (isMobile() ? 'white_school-native-mobile.mp4' : 'white_school-native.mp4') + '?v=ab1';
@@ -1337,6 +1340,86 @@ function initThreeStage() {
   const ENTER_AT = 0.6;  // |delta| below this counts as entered
   const LEAVE_AT = 0.9;  // |delta| above this counts as left
   const SCHOOL_IDX = SLIDES.findIndex((x) => x.id === 'school');
+  const FLAT_ON = FLAT && IS_WHITE;
+  let flat = null;
+  if (FLAT_ON) {
+    const mob = isMobile();
+    const v = document.createElement('video');
+    v.id = 'flat-school';
+    v.muted = true; v.defaultMuted = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.setAttribute('muted', '');
+    v.loop = false;
+    v.preload = 'auto';
+    v.disablePictureInPicture = true;
+    v.poster = BASE + 'media/clips/' + (mob ? 'white_school-flat-mobile-poster.webp' : 'white_school-flat-poster.webp');
+    v.src = BASE + 'media/clips/' + (mob ? 'white_school-flat-mobile.mp4' : 'white_school-flat.mp4') + '?v=flat1';
+    // Above the canvas (z 1), below the slide content (scroll container z 10) and header (z 30).
+    v.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;object-fit:fill;z-index:2;' +
+      'pointer-events:none;opacity:1;transform-origin:50% 50%;will-change:transform,opacity;background:transparent;';
+    canvas.insertAdjacentElement('afterend', v);
+    flat = { video: v, entered: null, playing: false, gen: 0, ended: false };
+    if (SHOW_FPS && 'requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+      const countFrame = () => { presentedFrames++; v.requestVideoFrameCallback(countFrame); };
+      v.requestVideoFrameCallback(countFrame);
+    }
+    v.load();
+  }
+  function flatStop() {
+    flat.playing = false;
+    flat.video.pause();
+  }
+  function flatWatch(gen) {
+    const v = flat.video;
+    const check = (mediaTime) => {
+      if (gen !== flat.gen || !flat.playing) return false;
+      if (mediaTime >= Math.max(0, v.duration - 0.05)) { flatStop(); return false; }
+      return true;
+    };
+    if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+      const cb = (now, meta) => { if (check(meta.mediaTime)) v.requestVideoFrameCallback(cb); };
+      v.requestVideoFrameCallback(cb);
+    } else {
+      const onTime = () => { if (!check(v.currentTime)) v.removeEventListener('timeupdate', onTime); };
+      v.addEventListener('timeupdate', onTime);
+    }
+  }
+  // Same play-once model as the WebGL clip: enter (|delta| < 0.6) plays from 0, pause at
+  // duration - 0.05 and hold the last frame, leaving (|delta| > 0.9) arms a replay on re-entry.
+  function updateFlat(p) {
+    const v = flat.video;
+    const delta = p - SCHOOL_IDX;
+    const ad = Math.abs(delta);
+    const dur = v.duration;
+    if (flat.entered == null) { flat.entered = false; }
+    if (dur && isFinite(dur)) {
+      if (!flat.entered && ad < ENTER_AT) {
+        flat.entered = true;
+        flat.playing = true;
+        flat.gen++;
+        try { v.currentTime = 0; } catch (e) {}
+        const pr = v.play();
+        if (pr && pr.catch) pr.catch(() => {});
+        flatWatch(flat.gen);
+      } else if (flat.entered && ad > LEAVE_AT) {
+        flat.entered = false;
+      }
+      if (flat.playing && (v.ended || v.currentTime >= Math.max(0, dur - 0.05))) flatStop();
+    }
+    // Fade like the live DeFi character: solid while leaving until delta 0.5, gone by 0.62.
+    const opacity = THREE.MathUtils.clamp(1.0 - Math.pow(ad / 0.92, 1.75), 0, 1);
+    const charOpacity = delta < 0
+      ? opacity
+      : (delta > 0.5 ? THREE.MathUtils.clamp(1.0 - (delta - 0.5) / 0.12, 0, 1) : 1);
+    // Camera glide: the live slide grows as the camera moves toward its plane (distance
+    // 8.4 - delta * STEP_Z). Scale the baked frame about the viewport centre to match.
+    const dist = 8.4 - delta * STEP_Z;
+    const scale = dist > 0.6 ? Math.min(14, 8.4 / dist) : 14;
+    v.style.opacity = charOpacity.toFixed(3);
+    v.style.visibility = charOpacity <= 0.001 ? 'hidden' : 'visible';
+    v.style.transform = Math.abs(scale - 1) < 0.001 ? 'none' : `scale(${scale.toFixed(4)})`;
+  }
   const useNative = (vid) => PLAY_NATIVE && IS_WHITE && vid.idx === SCHOOL_IDX;
   // Native playback for DeFi: the video plays by itself at 1x and is paused just before the
   // end (mediaTime >= duration - 0.05) so it never reaches 'ended' and holds the final frame.
@@ -1440,6 +1523,7 @@ function initThreeStage() {
   let isHidden = document.hidden;
   document.addEventListener('visibilitychange', () => {
     isHidden = document.hidden;
+    if (flat) { if (isHidden) flat.video.pause(); else if (flat.playing) { const pr = flat.video.play(); if (pr && pr.catch) pr.catch(() => {}); } }
     sectionVideos.forEach((v) => {
       if (!v.video) return;
       if (isHidden) v.video.pause();
@@ -1468,7 +1552,7 @@ function initThreeStage() {
       'background:rgba(0,0,0,0.72);border-radius:6px;pointer-events:none;';
     document.body.appendChild(fpsEl);
   }
-  const fpsMode = (NO_CLIP && IS_WHITE ? 'noclip' : (PLAY_NATIVE && IS_WHITE ? 'native' : 'seek')) + (LITE ? '+lite' : '');
+  const fpsMode = (FLAT_ON ? 'flat' : (NO_CLIP && IS_WHITE ? 'noclip' : (PLAY_NATIVE && IS_WHITE ? 'native' : 'seek'))) + (LITE ? '+lite' : '');
   let ovStart = performance.now();
   let ovFrames = 0;
   let ovWorst = 0;
@@ -1549,6 +1633,7 @@ function initThreeStage() {
 
     const p = scrollState.progress;
     updateClipLoading(p);
+    if (flat) updateFlat(p);
 
     // 4. Camera glides along the 8-section rail
     const camZ = 8.4 - p * STEP_Z;
@@ -1573,7 +1658,7 @@ function initThreeStage() {
       // which stay on until 1.2 but sit behind the camera once a slide has passed it, so the
       // fades look the same as with the old 1.35 cut-off.
       const visible = absD <= 1.05;
-      st.group.visible = visible;
+      st.group.visible = visible && !(flat && idx === SCHOOL_IDX);
       if (!visible) {
         // Keep the segment clock running while off screen so a clip that left mid-segment
         // finishes its OUT (or reverse) and is at the right pose when it comes back.
